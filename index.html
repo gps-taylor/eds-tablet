@@ -800,17 +800,22 @@ img { display: block; max-width: 100%; }
   .disease-card .meta h3 { font-size: 20px; }
   .disease-card .meta p  { font-size: 13px; }
 
-  /* Disease detail — stacks vertically */
+  /* Disease detail — stacks vertically.
+     inset-bottom is 0 + padding-bottom so the scroll container can push
+     interactive controls up and out of iOS Safari's URL-bar gesture zone,
+     which otherwise swallows taps on the lower ~90px of the viewport. */
   .detail-wrap {
     position: absolute;
-    inset: calc(env(safe-area-inset-top, 0px) + 76px) 16px 24px;
+    inset: calc(env(safe-area-inset-top, 0px) + 76px) 16px 0;
     grid-template-columns: 1fr;
-    grid-template-rows: 44vh 1fr;
+    grid-template-rows: 44vh auto;
     gap: 16px;
     overflow-y: auto;
+    overscroll-behavior: contain;
     -webkit-overflow-scrolling: touch;
+    padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 140px);
   }
-  .preview-stage { min-height: 0; border-radius: var(--radius); }
+  .preview-stage { min-height: 260px; border-radius: var(--radius); }
   .detail-panel { padding: 0; overflow-y: visible; }
   .detail-panel .sub { font-size: 12px; }
   .detail-panel h1 { font-size: 26px; letter-spacing: -0.02em; }
@@ -822,12 +827,12 @@ img { display: block; max-width: 100%; }
   .detail-actions { padding-top: 18px; }
   .btn { padding: 14px 18px; font-size: 15px; }
 
-  /* Environment picker */
-  .env-wrap { inset: calc(env(safe-area-inset-top, 0px) + 76px) 0 24px; }
+  /* Environment picker — bottom-safe for iOS Safari */
+  .env-wrap { inset: calc(env(safe-area-inset-top, 0px) + 76px) 0 0; }
   .env-head { padding: 0 20px 16px; }
   .env-head h2 { font-size: 24px; }
   .env-head p { font-size: 14px; }
-  .env-scroll { padding: 6px 20px 24px; gap: 14px; }
+  .env-scroll { padding: 6px 20px calc(env(safe-area-inset-bottom, 0px) + 120px); gap: 14px; }
   .env-card { flex-basis: 78vw; max-width: 340px; aspect-ratio: 3/4; border-radius: var(--radius); }
   .env-card .meta h3 { font-size: 20px; }
   .env-card .meta p  { font-size: 13px; }
@@ -839,7 +844,8 @@ img { display: block; max-width: 100%; }
   .live-pill { top: calc(max(env(safe-area-inset-top), 18px) + 54px); font-size: 10px; padding: 6px 10px 6px 8px; }
   .live-bottom {
     width: calc(100% - 24px);
-    bottom: max(env(safe-area-inset-bottom), 20px);
+    /* Clear iOS Safari URL bar (~90px hit-zone) in addition to the home indicator */
+    bottom: calc(env(safe-area-inset-bottom, 0px) + 96px);
     flex-direction: column;
     gap: 10px;
   }
