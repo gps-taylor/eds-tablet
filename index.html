@@ -225,8 +225,16 @@ img { display: block; max-width: 100%; }
 }
 
 /* === Tab bar === */
+/* Single, app-root tab bar. Lives outside .screen so its position:fixed is not
+   broken by the screen transition transform. Shown/hidden per screen in JS. */
+#tab-bar-root {
+  position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%);
+  z-index: 50;
+  opacity: 0; pointer-events: none;
+  transition: opacity var(--dur) var(--ease), transform var(--dur) var(--ease);
+}
+#tab-bar-root.is-visible { opacity: 1; pointer-events: auto; }
 .tab-bar {
-  position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%);
   background: rgba(255,255,255,0.72);
   backdrop-filter: blur(30px) saturate(180%);
   -webkit-backdrop-filter: blur(30px) saturate(180%);
@@ -235,7 +243,6 @@ img { display: block; max-width: 100%; }
   padding: 6px;
   display: inline-flex; gap: 2px;
   box-shadow: var(--shadow-2);
-  z-index: 50;
 }
 @media (prefers-color-scheme: dark) {
   .tab-bar { background: rgba(28,28,30,0.75); }
@@ -756,6 +763,151 @@ img { display: block; max-width: 100%; }
 
 /* Make environment image panning smooth */
 #live-scene { transition: transform 60ms linear; }
+
+/* ============================================================
+   Portrait phones & narrow tablets. Everything above this point
+   is laid out for landscape iPads; these rules make it feel
+   native on a phone held upright.
+   ============================================================ */
+@media (max-width: 768px) {
+  /* Top nav tightens up */
+  .nav-top { padding: max(env(safe-area-inset-top), 18px) 20px 12px; }
+  .nav-top .right { gap: 8px; }
+  .nav-top .avatar { width: 40px; height: 40px; font-size: 14px; }
+  .btn.ico { width: 40px; height: 40px; border-radius: 10px; }
+
+  /* Wordmark in nav mustn't wrap across two lines on a small header */
+  .wordmark.sm { font-size: 15px; line-height: 1.05; }
+  .wordmark.md { font-size: 30px; }
+  .wordmark.lg { font-size: 54px; }
+
+  /* Sign-in */
+  #signin { padding: 24px; }
+  .signin-card { gap: 22px; }
+
+  /* Home */
+  .home-wrap { padding: calc(env(safe-area-inset-top, 0px) + 76px) 20px 140px; }
+  #home h1 { font-size: 30px !important; line-height: 1.05; margin-bottom: 6px; }
+  #home .home-wrap p { font-size: 15px; margin-bottom: 20px; }
+  .chips { padding: 0 0 18px 0; gap: 6px; }
+  .chip { padding: 8px 12px; font-size: 13px; }
+  .disease-grid {
+    grid-template-columns: 1fr;
+    gap: 14px;
+    padding: 0;
+  }
+  .disease-card { aspect-ratio: 5/4; }
+  .disease-card .meta h3 { font-size: 20px; }
+  .disease-card .meta p  { font-size: 13px; }
+
+  /* Disease detail — stacks vertically */
+  .detail-wrap {
+    position: absolute;
+    inset: calc(env(safe-area-inset-top, 0px) + 76px) 16px 24px;
+    grid-template-columns: 1fr;
+    grid-template-rows: 44vh 1fr;
+    gap: 16px;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .preview-stage { min-height: 0; border-radius: var(--radius); }
+  .detail-panel { padding: 0; overflow-y: visible; }
+  .detail-panel .sub { font-size: 12px; }
+  .detail-panel h1 { font-size: 26px; letter-spacing: -0.02em; }
+  .detail-panel .desc { font-size: 15px; margin-top: 14px; max-width: none; }
+  .detail-panel .controls { margin-top: 20px; }
+  .detail-panel .label { font-size: 12px; margin-bottom: 10px; }
+  .seg button { padding: 10px 8px; font-size: 13px; }
+  .slider-row { gap: 12px; margin-top: 16px; }
+  .detail-actions { padding-top: 18px; }
+  .btn { padding: 14px 18px; font-size: 15px; }
+
+  /* Environment picker */
+  .env-wrap { inset: calc(env(safe-area-inset-top, 0px) + 76px) 0 24px; }
+  .env-head { padding: 0 20px 16px; }
+  .env-head h2 { font-size: 24px; }
+  .env-head p { font-size: 14px; }
+  .env-scroll { padding: 6px 20px 24px; gap: 14px; }
+  .env-card { flex-basis: 78vw; max-width: 340px; aspect-ratio: 3/4; border-radius: var(--radius); }
+  .env-card .meta h3 { font-size: 20px; }
+  .env-card .meta p  { font-size: 13px; }
+
+  /* Live view — bigger touch targets, controls fit the viewport */
+  .live-back { top: max(env(safe-area-inset-top), 18px); left: 16px; padding: 10px 16px 10px 10px; font-size: 13px; }
+  .live-overflow { top: max(env(safe-area-inset-top), 18px); right: 16px; gap: 8px; }
+  .live-overflow .glass-btn { width: 40px; height: 40px; }
+  .live-pill { top: calc(max(env(safe-area-inset-top), 18px) + 54px); font-size: 10px; padding: 6px 10px 6px 8px; }
+  .live-bottom {
+    width: calc(100% - 24px);
+    bottom: max(env(safe-area-inset-bottom), 20px);
+    flex-direction: column;
+    gap: 10px;
+  }
+  .live-stage-card { width: 100%; padding: 14px 18px; gap: 14px; }
+  .live-stage-card .label { min-width: 44px; font-size: 10px; }
+  .live-stage-card .value { min-width: 60px; font-size: 13px; }
+  .compare-btn { width: 100%; height: 48px; }
+  .env-mini {
+    position: static;
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    gap: 6px;
+    padding: 2px 0;
+  }
+  .env-mini::-webkit-scrollbar { display: none; }
+  .env-mini .thumb { width: 44px; height: 44px; flex-shrink: 0; }
+  /* On phone, hoist env-mini into the bottom stack so it's reachable */
+  #live .live-bottom { padding-bottom: 0; }
+  .narration-card { top: calc(max(env(safe-area-inset-top), 18px) + 84px); max-width: calc(100% - 32px); font-size: 13px; padding: 12px 14px; }
+  .overflow-menu { top: calc(max(env(safe-area-inset-top), 18px) + 54px); right: 16px; min-width: calc(100% - 32px); }
+
+  /* Account / Recents / Settings */
+  .panel { padding: calc(env(safe-area-inset-top, 0px) + 76px) 16px 120px; }
+  .panel h1 { font-size: 28px; margin-bottom: 18px; }
+  .panel .section-title { padding: 14px 16px 8px; }
+  .row { padding: 12px 16px; gap: 12px; }
+  .row .thumb { width: 48px; height: 48px; }
+  .stat-grid { grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .stat { padding: 14px 14px; }
+  .stat .v { font-size: 22px; }
+  .stat .k { font-size: 11px; }
+
+  /* Tab bar: pin to bottom safe-area, full-width pill */
+  #tab-bar-root { bottom: max(env(safe-area-inset-bottom), 14px); }
+  .tab-bar { padding: 5px; }
+  .tab-bar button { padding: 10px 14px; font-size: 13px; gap: 6px; }
+  .tab-bar button svg { width: 16px; height: 16px; }
+
+  /* Camera permission overlay */
+  .cam-overlay { padding: 24px; }
+  .cam-overlay h3 { font-size: 20px; }
+  .cam-overlay p  { font-size: 14px; }
+  .cam-overlay .actions { flex-direction: column-reverse; gap: 8px; }
+
+  /* Calibration */
+  .cal-progress { top: max(env(safe-area-inset-top), 32px); font-size: 13px; }
+  .cal-skip { bottom: max(env(safe-area-inset-bottom), 32px); }
+
+  /* Keyboard hint is noise on touch */
+  .kb-hint { display: none; }
+}
+
+/* Very narrow phones */
+@media (max-width: 380px) {
+  .wordmark.sm { font-size: 14px; }
+  #home h1 { font-size: 26px !important; }
+  .env-card { flex-basis: 84vw; }
+  .seg button { padding: 10px 4px; font-size: 12px; }
+  .tab-bar button { padding: 9px 12px; font-size: 12px; }
+}
+
+/* Short viewports (landscape phones) — give the detail preview less height */
+@media (max-width: 900px) and (max-height: 500px) {
+  .detail-wrap { grid-template-columns: 1fr 1fr; grid-template-rows: 1fr; }
+  .preview-stage { min-height: 0; }
+}
 </style>
 </head>
 <body>
@@ -854,11 +1006,6 @@ img { display: block; max-width: 100%; }
       </div>
       <div class="disease-grid" id="disease-grid"></div>
     </div>
-    <nav class="tab-bar" id="tab-bar">
-      <button data-nav="home" class="is-active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>Library</button>
-      <button data-nav="recents"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg>Recents</button>
-      <button data-nav="account"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a6 6 0 0112 0v1"/></svg>Account</button>
-    </nav>
   </section>
 
   <!-- DISEASE DETAIL -->
@@ -1001,11 +1148,6 @@ img { display: block; max-width: 100%; }
     </header>
     <h1>Recents</h1>
     <div class="section" id="recents-list"></div>
-    <nav class="tab-bar">
-      <button data-nav="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>Library</button>
-      <button data-nav="recents" class="is-active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg>Recents</button>
-      <button data-nav="account"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a6 6 0 0112 0v1"/></svg>Account</button>
-    </nav>
   </section>
 
   <!-- ACCOUNT -->
@@ -1065,11 +1207,6 @@ img { display: block; max-width: 100%; }
       <div class="row no-border" onclick="signOut()"><div class="body"><div class="t1" style="color:var(--danger)">Sign out</div></div></div>
     </div>
 
-    <nav class="tab-bar">
-      <button data-nav="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>Library</button>
-      <button data-nav="recents"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg>Recents</button>
-      <button data-nav="account" class="is-active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a6 6 0 0112 0v1"/></svg>Account</button>
-    </nav>
   </section>
 
   <!-- SETTINGS -->
@@ -1115,6 +1252,15 @@ img { display: block; max-width: 100%; }
       <div class="row"><div class="body"><div class="t1">Licenses</div></div><div class="chevron">›</div></div>
     </div>
   </section>
+
+  <!-- Root tab bar — lives outside .screen so position:fixed actually works. -->
+  <div id="tab-bar-root">
+    <nav class="tab-bar">
+      <button data-nav="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>Library</button>
+      <button data-nav="recents"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg>Recents</button>
+      <button data-nav="account"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a6 6 0 0112 0v1"/></svg>Account</button>
+    </nav>
+  </div>
 
 </div>
 
@@ -1250,6 +1396,7 @@ function saveRecent(r){
 
 // ---------- Screen routing ----------
 const STACK = [];
+const NAV_SCREENS = new Set(['home', 'recents', 'account']);
 function go(screenId, { push = true } = {}){
   const current = document.querySelector('.screen.is-active');
   if (current && current.id === screenId) return;
@@ -1263,6 +1410,12 @@ function go(screenId, { push = true } = {}){
   if (!next) return;
   next.classList.add('is-active');
   state.screen = screenId;
+  // Root tab bar: show on main nav screens, mirror active state.
+  const tabRoot = el('tab-bar-root');
+  if (tabRoot) {
+    tabRoot.classList.toggle('is-visible', NAV_SCREENS.has(screenId));
+    qsa('#tab-bar-root button').forEach(b => b.classList.toggle('is-active', b.dataset.nav === screenId));
+  }
   document.body.dispatchEvent(new CustomEvent('screen-change', { detail: screenId }));
 }
 function back(){
@@ -1338,8 +1491,8 @@ function bindUI(){
     enterLive();
   });
 
-  // Tab bar nav
-  qsa('.tab-bar button').forEach(b => {
+  // Tab bar nav (single root instance)
+  qsa('#tab-bar-root button').forEach(b => {
     b.addEventListener('click', () => go(b.dataset.nav));
   });
 
