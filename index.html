@@ -401,14 +401,63 @@ img { display: block; max-width: 100%; }
   background-size: cover; background-position: center;
   background-color: #000;
 }
-#live-camera, #live-video { object-fit: cover; opacity: 0; transition: opacity var(--dur) var(--ease); }
+#live-camera, #live-video { object-fit: cover; opacity: 0; transition: opacity var(--dur) var(--ease); background: #000; }
 #live-camera.is-active, #live-video.is-active { opacity: 1; }
+#live-camera.is-mirrored { transform: scaleX(-1); }
 #live-scene.is-pannable {
   width: 160%; height: 160%;
   inset: -30% -30% auto auto;
   will-change: transform;
 }
-#live-fx-wrap { position: absolute; inset: 0; pointer-events: none; }
+#live-fx-wrap { position: absolute; inset: 0; pointer-events: none; z-index: 2; }
+
+/* Camera permission / status overlays */
+.cam-overlay {
+  position: absolute; inset: 0;
+  background: rgba(10,10,10,0.92);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  color: white;
+  display: none;
+  align-items: center; justify-content: center;
+  padding: 40px;
+  z-index: 20;
+}
+.cam-overlay.is-visible { display: flex; }
+.cam-overlay .inner {
+  max-width: 440px; text-align: center;
+  display: flex; flex-direction: column; align-items: center; gap: 20px;
+}
+.cam-overlay .ico-wrap {
+  width: 72px; height: 72px; border-radius: 22px;
+  background: rgba(255,255,255,0.08);
+  display: grid; place-items: center;
+  margin-bottom: 4px;
+}
+.cam-overlay h3 { font-size: 24px; font-weight: 600; letter-spacing: -0.015em; }
+.cam-overlay p { color: rgba(255,255,255,0.65); font-size: 15px; line-height: 1.5; }
+.cam-overlay .actions { display: flex; gap: 10px; margin-top: 8px; width: 100%; }
+.cam-overlay .btn { flex: 1; background: white; color: black; }
+.cam-overlay .btn.secondary { background: rgba(255,255,255,0.12); color: white; border: 0; }
+
+/* Live camera indicator */
+.live-pill {
+  position: absolute;
+  top: 28px; left: 50%; transform: translateX(-50%);
+  padding: 7px 12px 7px 10px;
+  display: inline-flex; align-items: center; gap: 8px;
+  font-size: 11px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase;
+  opacity: 0;
+  transform: translate(-50%, -8px);
+  transition: opacity var(--dur) var(--ease), transform var(--dur) var(--ease);
+  pointer-events: none;
+}
+.live-pill.is-visible { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
+.live-pill::before {
+  content: ""; width: 7px; height: 7px; border-radius: 50%;
+  background: #ff3b30;
+  animation: pulse 1.6s ease-in-out infinite;
+}
 
 .live-chrome {
   position: absolute; inset: 0;
@@ -883,9 +932,27 @@ img { display: block; max-width: 100%; }
         <button class="glass glass-btn" id="toggle-camera" title="Toggle live camera">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2z"/><circle cx="12" cy="13" r="4"/></svg>
         </button>
+        <button class="glass glass-btn" id="flip-camera" title="Flip camera" style="display:none">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h3l2-3h8l2 3h3a2 2 0 012 2v10a2 2 0 01-2 2H3a2 2 0 01-2-2V9a2 2 0 012-2z"/><path d="M8 13l2 2 2-2"/><path d="M12 11v4"/><path d="M16 15l-2-2-2 2"/></svg>
+        </button>
         <button class="glass glass-btn" id="open-overflow">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="1"/><circle cx="12" cy="5" r="1"/><circle cx="12" cy="19" r="1"/></svg>
         </button>
+      </div>
+      <div class="live-pill glass" id="live-pill">Live camera</div>
+
+      <div class="cam-overlay" id="cam-overlay">
+        <div class="inner">
+          <div class="ico-wrap">
+            <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2z"/><circle cx="12" cy="13" r="4"/></svg>
+          </div>
+          <h3 id="cam-overlay-title">Use the camera for your real surroundings</h3>
+          <p id="cam-overlay-body">EDS Companion applies the vision effect to a live view of the room around you. Grant camera access to see what the condition looks like in your own space.</p>
+          <div class="actions">
+            <button class="btn secondary" id="cam-cancel">Not now</button>
+            <button class="btn" id="cam-enable">Enable camera</button>
+          </div>
+        </div>
       </div>
       <div class="overflow-menu" id="overflow-menu">
         <div class="item" data-toggle="gaze"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>Gaze tracking<div class="toggle"></div></div>
@@ -1156,6 +1223,7 @@ const state = {
   compareHeld: false,
   cameraStream: null,
   cameraActive: false,
+  cameraFacing: 'environment',
   filter: 'all',
 };
 
@@ -1332,13 +1400,20 @@ function bindUI(){
   // Toggle camera from live
   el('toggle-camera').addEventListener('click', () => {
     if (state.environmentId === 'camera' && state.cameraActive) {
-      state.environmentId = 'classroom';
       stopCamera();
       setLiveEnvironment('classroom');
     } else {
-      state.environmentId = 'camera';
-      startCamera();
+      setLiveEnvironment('camera');
     }
+  });
+  el('flip-camera').addEventListener('click', () => flipCamera());
+  el('cam-enable').addEventListener('click', () => {
+    hideCamOverlay();
+    startCamera({ interactive: true });
+  });
+  el('cam-cancel').addEventListener('click', () => {
+    hideCamOverlay();
+    setLiveEnvironment('classroom');
   });
 
   // Settings toggles
@@ -1506,20 +1581,27 @@ function setLiveEnvironment(envId){
   const scene = el('live-scene');
   const video = el('live-video');
   const cam = el('live-camera');
-  video.classList.remove('is-active'); cam.classList.remove('is-active');
-  scene.style.opacity = '1';
 
   if (e.kind === 'camera') {
-    startCamera();
+    // Keep the still as a fallback behind the video until the stream shows
     scene.style.backgroundImage = `url('${e.img}')`;
     scene.classList.remove('is-pannable');
-  } else if (e.kind === 'video') {
-    // No real video; use image + Ken Burns to suggest motion
-    scene.style.backgroundImage = `url('${e.img}')`;
-    scene.classList.add('is-pannable');
+    scene.style.transform = 'none';
+    video.classList.remove('is-active');
+    // Start the real-time feed
+    startCamera();
   } else {
+    // Leaving camera: release the hardware
+    stopCamera();
+    video.classList.remove('is-active');
+    cam.classList.remove('is-active');
+    scene.style.opacity = '1';
     scene.style.backgroundImage = `url('${e.img}')`;
-    scene.classList.add('is-pannable');
+    if (e.kind === 'video') {
+      scene.classList.add('is-pannable');
+    } else {
+      scene.classList.add('is-pannable');
+    }
   }
   const d = currentDisease();
   el('live-title').textContent = `${d.short} · ${e.name}`;
@@ -1535,7 +1617,6 @@ function renderEnvMini(){
     t.style.backgroundImage = `url('${e.thumb}')`;
     t.title = e.name;
     t.addEventListener('click', () => {
-      stopCamera();
       setLiveEnvironment(e.id);
       applyFxTo(el('live-fx-wrap'), state.diseaseId, state.stage);
     });
@@ -1544,34 +1625,134 @@ function renderEnvMini(){
 }
 
 // ---------- Camera ----------
-async function startCamera(){
+// Real-time passthrough using getUserMedia. The video element sits under the
+// vision-effect layer, so moving the tablet updates the world continuously at
+// the device's native camera frame rate; the effect is composited on top.
+async function startCamera({ interactive = false, facing = null } = {}){
   const cam = el('live-camera');
-  if (state.cameraStream) {
-    cam.classList.add('is-active');
-    state.cameraActive = true;
+  const scene = el('live-scene');
+  const flipBtn = el('flip-camera');
+  const pill = el('live-pill');
+
+  // Guard: insecure contexts (http://) won't allow getUserMedia
+  const hasMedia = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
+  const isSecure = window.isSecureContext || location.hostname === 'localhost';
+  if (!hasMedia || !isSecure) {
+    showCamOverlay({
+      title: 'Camera isn\'t available here',
+      body: hasMedia ? 'Camera access needs a secure (https) page.' : 'This browser doesn\'t support live camera access.',
+      enable: false
+    });
     return;
   }
-  try {
-    const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' } }, audio: false });
-    cam.srcObject = stream;
-    state.cameraStream = stream;
+
+  // Use existing stream if we already have one and no flip requested
+  if (state.cameraStream && !facing) {
     cam.classList.add('is-active');
     state.cameraActive = true;
+    scene.style.opacity = '0';
+    pill.classList.add('is-visible');
+    return;
+  }
+
+  // Query permission state when possible to avoid flashing permission UI
+  if (!interactive && navigator.permissions && navigator.permissions.query) {
+    try {
+      const status = await navigator.permissions.query({ name: 'camera' });
+      if (status.state === 'prompt') {
+        showCamOverlay({});
+        return;
+      }
+      if (status.state === 'denied') {
+        showCamOverlay({
+          title: 'Camera access is blocked',
+          body: 'Open your browser\'s site settings and allow camera access for this page, then try again.',
+          enable: false
+        });
+        return;
+      }
+    } catch { /* some browsers don't support "camera" permission query */ }
+  }
+
+  const want = facing || state.cameraFacing || 'environment';
+  try {
+    // Stop prior stream before opening a new one (needed for flip)
+    stopCameraStream();
+    const stream = await navigator.mediaDevices.getUserMedia({
+      video: {
+        facingMode: { ideal: want },
+        width: { ideal: 1920 },
+        height: { ideal: 1080 }
+      },
+      audio: false
+    });
+    cam.srcObject = stream;
+    await cam.play().catch(() => {});
+    state.cameraStream = stream;
+    state.cameraActive = true;
+    state.cameraFacing = want;
+    cam.classList.add('is-active');
+    cam.classList.toggle('is-mirrored', want === 'user');
+    scene.style.opacity = '0';
+    pill.classList.add('is-visible');
+    // Show flip only if the device actually has multiple cameras
+    try {
+      const devs = await navigator.mediaDevices.enumerateDevices();
+      const cams = devs.filter(d => d.kind === 'videoinput');
+      flipBtn.style.display = cams.length > 1 ? 'grid' : 'none';
+    } catch { flipBtn.style.display = 'grid'; }
+    // Keep stream alive if a track ends unexpectedly
+    stream.getVideoTracks().forEach(t => {
+      t.addEventListener('ended', () => {
+        state.cameraActive = false;
+        cam.classList.remove('is-active');
+        pill.classList.remove('is-visible');
+        scene.style.opacity = '1';
+      });
+    });
   } catch (err) {
-    console.warn('Camera denied / unavailable, showing fallback image.', err);
     state.cameraActive = false;
-    const scene = el('live-scene');
-    scene.style.backgroundImage = `url('${ENVIRONMENTS[0].img}')`;
-    scene.classList.remove('is-pannable');
+    cam.classList.remove('is-active');
+    pill.classList.remove('is-visible');
+    const denied = err && (err.name === 'NotAllowedError' || err.name === 'PermissionDeniedError');
+    const missing = err && (err.name === 'NotFoundError' || err.name === 'OverconstrainedError');
+    showCamOverlay({
+      title: denied ? 'Camera access was declined' : missing ? 'No camera found' : 'Couldn\'t start the camera',
+      body: denied
+        ? 'Open site settings for this page, allow camera, and try again.'
+        : missing
+          ? 'This device doesn\'t have a camera we can use.'
+          : 'Something went wrong starting the camera. Try again, or pick another environment.',
+      enable: !denied && !missing
+    });
   }
 }
-function stopCamera(){
+function stopCameraStream(){
   if (!state.cameraStream) return;
   state.cameraStream.getTracks().forEach(t => t.stop());
   state.cameraStream = null;
+}
+function stopCamera(){
+  stopCameraStream();
   state.cameraActive = false;
   el('live-camera').classList.remove('is-active');
+  el('live-pill').classList.remove('is-visible');
+  el('live-scene').style.opacity = '1';
+  el('flip-camera').style.display = 'none';
 }
+async function flipCamera(){
+  const next = state.cameraFacing === 'user' ? 'environment' : 'user';
+  await startCamera({ interactive: true, facing: next });
+}
+function showCamOverlay({ title, body, enable = true } = {}){
+  const o = el('cam-overlay');
+  if (title) el('cam-overlay-title').textContent = title;
+  if (body)  el('cam-overlay-body').textContent  = body;
+  el('cam-enable').style.display = enable ? '' : 'none';
+  el('cam-cancel').textContent = enable ? 'Not now' : 'Pick another environment';
+  o.classList.add('is-visible');
+}
+function hideCamOverlay(){ el('cam-overlay').classList.remove('is-visible'); }
 
 // ---------- Chrome auto-hide ----------
 function setupChromeAutoHide(){
