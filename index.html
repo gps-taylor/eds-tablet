@@ -2045,12 +2045,37 @@ function setupChromeAutoHide(){
 }
 
 // ---------- Panning (device motion + drag) ----------
-// Architecture: inputs (orientation sensor, pointer drag) write to a target
-// position. A requestAnimationFrame loop interpolates the rendered position
-// toward the target at a constant 60fps using exponential smoothing. The
-// transform is written as translate3d for GPU compositing, and there is no
-// CSS transition — sensor samples arrive at 60–100Hz and would otherwise
-// each kick off a new animation, producing the stair-step choppy motion.
+// iOS deviceorientation samples carry ~0.1-0.5° of gyro noise even when the
+// device is stationary. A fixed smoothing filter alone can't fix this — it
+// distributes the noise rather than removing it, producing the shutter we see
+// at rest. The right answer is the "1€ filter" (Casiez et al. 2012), which
+// adapts its cutoff frequency to the input's rate of change:
+//   - slow or stationary motion  → heavy smoothing, no visible jitter
+//   - fast motion                → light smoothing, no visible lag
+// We run the 1€ filter on the raw gamma/beta inputs BEFORE gain + dead zone,
+// then still run a cheap RAF-driven lerp on the final transform for extra
+// frame-rate smoothing.
+function OneEuroFilter(minCutoff, beta, dCutoff = 1.0){
+  let xPrev = null, dxPrev = 0, tPrev = null;
+  const alpha = (cutoff, dt) => {
+    const tau = 1 / (2 * Math.PI * cutoff);
+    return 1 / (1 + tau / dt);
+  };
+  return {
+    reset(){ xPrev = null; dxPrev = 0; tPrev = null; },
+    filter(x, t){
+      if (tPrev === null){ xPrev = x; tPrev = t; return x; }
+      const dt = Math.max(0.001, (t - tPrev) / 1000);
+      const dx = (x - xPrev) / dt;
+      const edx = dxPrev + alpha(dCutoff, dt) * (dx - dxPrev);
+      const cutoff = minCutoff + beta * Math.abs(edx);
+      const out = xPrev + alpha(cutoff, dt) * (x - xPrev);
+      tPrev = t; xPrev = out; dxPrev = edx;
+      return out;
+    }
+  };
+}
+
 function setupPan(){
   const scene = () => el('live-scene');
 
@@ -2059,12 +2084,18 @@ function setupPan(){
   let dragging = false, startX = 0, startY = 0, baseX = 0, baseY = 0;
   let zeroGamma = null, zeroBeta = null;
 
-  const MAX_OFFSET = 180;         // px, matches the 30% overscan on .is-pannable
-  const SMOOTHING  = 0.22;        // lerp factor per frame (higher = snappier)
-  const GAIN_X     = 5;           // degrees of tilt → px of pan
+  const MAX_OFFSET = 180;
+  const SMOOTHING  = 0.25;
+  const GAIN_X     = 5;
   const GAIN_Y     = 4;
-  const DEAD_ZONE  = 1.0;         // degrees — absorb hand tremor near zero
-  const EPS        = 0.05;        // stop rendering when within this many px
+  const DEAD_ZONE  = 1.8;         // bumped from 1.0 to absorb residual noise
+  const EPS        = 0.08;
+
+  // 1€ filter parameters: minCutoff lowers the floor (more smoothing at rest);
+  // beta raises the cutoff proportional to speed (less lag during motion).
+  // Values tuned for gyro degrees at ~60Hz: smooth at rest, snappy in motion.
+  const gammaFilter = OneEuroFilter(1.0, 0.03);
+  const betaFilter  = OneEuroFilter(1.0, 0.03);
 
   const clamp = (v, lim) => v < -lim ? -lim : v > lim ? lim : v;
   const dz = (v) => Math.abs(v) < DEAD_ZONE ? 0 : v - Math.sign(v) * DEAD_ZONE;
@@ -2076,23 +2107,18 @@ function setupPan(){
     if (Math.abs(dx) < EPS && Math.abs(dy) < EPS && !dragging) {
       currentX = targetX; currentY = targetY;
       const node = scene();
-      if (node) node.style.transform = `translate3d(${currentX.toFixed(2)}px, ${currentY.toFixed(2)}px, 0)`;
+      if (node) node.style.transform = `translate3d(${currentX.toFixed(1)}px, ${currentY.toFixed(1)}px, 0)`;
       running = false;
       return;
     }
     currentX += dx * SMOOTHING;
     currentY += dy * SMOOTHING;
     const node = scene();
-    if (node) node.style.transform = `translate3d(${currentX.toFixed(2)}px, ${currentY.toFixed(2)}px, 0)`;
+    if (node) node.style.transform = `translate3d(${currentX.toFixed(1)}px, ${currentY.toFixed(1)}px, 0)`;
     requestAnimationFrame(step);
   };
-  const kick = () => {
-    if (running) return;
-    running = true;
-    requestAnimationFrame(step);
-  };
+  const kick = () => { if (!running) { running = true; requestAnimationFrame(step); } };
 
-  // Pointer drag — target follows the cursor; smoothing applied in step()
   const isChromeHit = (t) => t && t.closest && t.closest('.glass, .compare-btn, .live-back, .thumb, .glass-btn, .live-handle, .overflow-menu, .cam-overlay, .live-pill, .live-hint');
   document.addEventListener('pointerdown', e => {
     if (state.screen !== 'live') return;
@@ -2112,32 +2138,41 @@ function setupPan(){
   document.addEventListener('pointerup', () => dragging = false);
   document.addEventListener('pointercancel', () => dragging = false);
 
-  // Device orientation — zero on first sample, apply dead-zone + gain
   function onOrient(ev){
     if (state.screen !== 'live') return;
     const node = scene();
     if (!node?.classList.contains('is-pannable')) return;
-    const gamma = ev.gamma, beta = ev.beta;
-    if (gamma == null || beta == null) return;
-    if (zeroGamma === null) { zeroGamma = gamma; zeroBeta = beta; return; }
-    const dG = dz(gamma - zeroGamma);
-    const dB = dz(beta - zeroBeta);
+    const rawG = ev.gamma, rawB = ev.beta;
+    if (rawG == null || rawB == null) return;
+    if (zeroGamma === null) {
+      // Prime the filters with the resting pose so we start exactly at 0
+      const now = performance.now();
+      zeroGamma = rawG; zeroBeta = rawB;
+      gammaFilter.reset(); betaFilter.reset();
+      gammaFilter.filter(rawG, now);
+      betaFilter.filter(rawB, now);
+      return;
+    }
+    const now = performance.now();
+    const g = gammaFilter.filter(rawG, now);
+    const b = betaFilter.filter(rawB, now);
+    const dG = dz(g - zeroGamma);
+    const dB = dz(b - zeroBeta);
     targetX = clamp(-dG * GAIN_X, MAX_OFFSET);
     targetY = clamp( dB * GAIN_Y, MAX_OFFSET);
     kick();
   }
 
-  // Reset zero + recenter when entering the live view
   document.body.addEventListener('screen-change', e => {
     if (e.detail === 'live') {
       zeroGamma = null; zeroBeta = null;
+      gammaFilter.reset(); betaFilter.reset();
       targetX = 0; targetY = 0;
       kick();
     }
   });
 
   if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
-    // iOS: ask on first entry to the live view
     document.body.addEventListener('screen-change', async e => {
       if (e.detail === 'live' && !window.__orientAsked) {
         window.__orientAsked = true;
