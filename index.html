@@ -686,17 +686,17 @@ img { display: block; max-width: 100%; }
   -webkit-overflow-scrolling: touch;
   touch-action: pan-x;
   scrollbar-width: none;
-  padding: 0 0 20px;
-  margin: -4px 0 8px;
+  padding: 4px 4px 20px 4px;
+  margin: -4px -4px 8px -4px;
 }
 .quick-row::-webkit-scrollbar { display: none; }
 .quick-chip {
   flex: 0 0 auto;
   display: inline-flex; align-items: center; gap: 10px;
-  padding: 10px 14px 10px 10px;
+  padding: 8px 16px 8px 8px;
   background: var(--bg-elev);
   border: 1px solid var(--line);
-  border-radius: 100px;
+  border-radius: 14px;
   font-size: 13.5px; font-weight: 500;
   color: var(--ink);
   cursor: pointer;
@@ -705,8 +705,9 @@ img { display: block; max-width: 100%; }
 }
 .quick-chip:hover { border-color: var(--line-strong); }
 .quick-chip .thumb {
-  width: 32px; height: 32px; border-radius: 50%;
+  width: 36px; height: 36px; border-radius: 9px;
   background-size: cover; background-position: center;
+  background-color: var(--bg-sunken);
   flex-shrink: 0;
 }
 .quick-chip .meta { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; }
@@ -1629,7 +1630,7 @@ const DISEASES = [
     treatment:'Glasses (plus-power lenses) and contact lenses are the standard treatment. Refractive surgery works for mild to moderate cases.',
     atHome:'If you get headaches after sustained reading or close work, that is often the first sign and deserves an eye exam. Reading glasses can be bought over the counter, but a prescription set is worth it for daily wear.',
     whenToCall:'If a child squints, closes one eye to read, or an eye turns in, see a pediatric ophthalmologist. Early correction prevents permanent vision loss (amblyopia).',
-    img:'https://images.unsplash.com/photo-1532012197267-da84d127e765?auto=format&fit=crop&w=1600&q=80' },
+    img:'https://images.unsplash.com/photo-1512820790803-83ca734da794?auto=format&fit=crop&w=1600&q=80' },
 
   { id:'presbyopia', name:'Presbyopia', short:'Presbyopia',
     cat:['refractive','blur'],
@@ -1638,7 +1639,7 @@ const DISEASES = [
     treatment:'Reading glasses are the simplest solution. Bifocals and progressive lenses handle both distance and near in one pair. Multifocal and monovision contact lenses are alternatives. Vuity (pilocarpine) drops provide a few hours of near focus temporarily. Presbyopia-correcting intraocular lenses are an option at the time of cataract surgery.',
     atHome:'Keep a pair of readers in each room where you read. Phone zoom and font-size settings reduce the need. Brighter task lighting makes a dramatic difference in readability.',
     whenToCall:'If you are under 40 and near vision is suddenly difficult, see your eye doctor — it is more likely to be hyperopia or another cause than classic presbyopia.',
-    img:'https://images.unsplash.com/photo-1532012197267-da84d127e765?auto=format&fit=crop&w=1400&q=80' },
+    img:'https://images.unsplash.com/photo-1544725676-c5f5dc3b1e9b?auto=format&fit=crop&w=1600&q=80' },
 
   { id:'dryeye', name:'Dry eye disease', short:'Dry eye',
     cat:['blur'],
@@ -1647,7 +1648,7 @@ const DISEASES = [
     treatment:'Start with preservative-free artificial tears and warm compresses + lid hygiene twice a day. Prescription drops (cyclosporine, lifitegrast, perfluorohexyloctane) treat the underlying inflammation. In-office procedures (meibomian gland expression, intense pulsed light, radiofrequency) are offered for refractory cases. Punctal plugs block tear drainage.',
     atHome:'Apply a warm compress to closed eyelids for 10 minutes once or twice daily. Blink deliberately and often when using screens. A humidifier at the bedside helps. Omega-3 supplementation can make a difference over 6–12 weeks.',
     whenToCall:'Severe pain, sudden light sensitivity, or any visible white spot on the cornea needs same-day attention — that can be a corneal ulcer, which is dangerous.',
-    img:'https://images.unsplash.com/photo-1498661367236-179603ad194f?auto=format&fit=crop&w=1600&q=80' },
+    img:'https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=1600&q=80' },
 ];
 
 const ENVIRONMENTS = [
@@ -3138,21 +3139,58 @@ function mountRP(c, i){
 
 function mountRefractive(c, i, opts, kind){
   // Myopia, hyperopia, presbyopia are all optical blur conditions. The
-  // simulation is a uniform blur — the clinical difference is WHEN the
-  // blur is noticeable (distance / near / near-with-age). The environment
-  // selection conveys that context; the effect itself is near-identical.
-  // kind: 'myopia' | 'hyperopia' | 'presbyopia'
-  const base = kind === 'myopia' ? 2 : 1.5;
-  const max  = kind === 'myopia' ? 10 : 8;
-  const blur = base + i * (max - base);
+  // clinical difference is WHEN the blur is noticeable (distance / near /
+  // near-with-age), not WHAT the blur looks like. We give each a distinct
+  // visual signature so the thumbnails and previews read differently —
+  // this is a simulation choice for teaching, not a true optical model.
+  //   myopia:    heavy edge-biased blur (distance-emphasis); slight cool tint
+  //   hyperopia: medium blur + warm eyestrain tint; central-emphasis
+  //   presbyopia: softer uniform blur + slight brown/warm tint (age context)
+  if (kind === 'myopia') {
+    const blur = 2 + i * 10;
+    // Heavier blur in the periphery (fake "depth" bias: edges feel farther)
+    c.appendChild(mkDiv('fx-vignette', {
+      backdropFilter: `blur(${blur}px)`,
+      WebkitBackdropFilter: `blur(${blur}px)`
+    }));
+    // Subtle cool desaturation
+    c.appendChild(mkDiv('fx-vignette', {
+      background: `rgba(90,120,160,${0.05 + i*0.08})`,
+      mixBlendMode: 'multiply'
+    }));
+    return;
+  }
+  if (kind === 'hyperopia') {
+    const blur = 1.5 + i * 7;
+    // Central-emphasis blur (reading-center) using mask
+    c.appendChild(mkDiv('fx-vignette', {
+      backdropFilter: `blur(${blur}px)`,
+      WebkitBackdropFilter: `blur(${blur}px)`,
+      maskImage: `radial-gradient(ellipse 65% 55% at 50% 55%, black 0%, black 50%, rgba(0,0,0,0.5) 85%, rgba(0,0,0,0.25) 100%)`,
+      WebkitMaskImage: `radial-gradient(ellipse 65% 55% at 50% 55%, black 0%, black 50%, rgba(0,0,0,0.5) 85%, rgba(0,0,0,0.25) 100%)`
+    }));
+    // Warm eyestrain tint
+    c.appendChild(mkDiv('fx-vignette', {
+      background: `rgba(220,140,80,${0.06 + i*0.12})`,
+      mixBlendMode: 'multiply'
+    }));
+    // Subtle contrast drop
+    c.appendChild(mkDiv('fx-vignette', {
+      backdropFilter: `contrast(${1 - i * 0.1})`,
+      WebkitBackdropFilter: `contrast(${1 - i * 0.1})`
+    }));
+    return;
+  }
+  // Presbyopia
+  const blur = 1.2 + i * 6;
   c.appendChild(mkDiv('fx-vignette', {
     backdropFilter: `blur(${blur}px)`,
     WebkitBackdropFilter: `blur(${blur}px)`
   }));
-  // Mild contrast reduction so it reads as "my eyes aren't working" not "fog"
+  // Warm amber tint — hint at the aged-lens context
   c.appendChild(mkDiv('fx-vignette', {
-    backdropFilter: `contrast(${1 - i * 0.08})`,
-    WebkitBackdropFilter: `contrast(${1 - i * 0.08})`
+    background: `linear-gradient(180deg, rgba(200,160,110,${0.05 + i*0.1}), rgba(180,140,90,${0.07 + i*0.14}))`,
+    mixBlendMode: 'multiply'
   }));
 }
 
