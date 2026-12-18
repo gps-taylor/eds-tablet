@@ -487,10 +487,56 @@ img { display: block; max-width: 100%; }
   position: absolute; inset: 0;
   pointer-events: none;
   opacity: 1;
+  z-index: 3;             /* sit above the vision-effect overlay */
   transition: opacity var(--dur-slow) var(--ease);
 }
 .live-chrome.is-hidden { opacity: 0; }
 .live-chrome > * { pointer-events: auto; }
+
+/* Persistent "there's more" handle. Visible only when the main chrome is
+   hidden. A single subtle pill at top-center with a chevron — tapping it
+   (or anywhere on the screen) re-shows the chrome. Mirrors how Apple TV
+   and Photos surface hidden controls. */
+.live-handle {
+  position: absolute;
+  top: calc(max(env(safe-area-inset-top), 18px) + 14px);
+  left: 50%; transform: translateX(-50%);
+  padding: 7px 14px 7px 12px;
+  display: inline-flex; align-items: center; gap: 7px;
+  font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase;
+  color: rgba(255,255,255,0.9);
+  background: rgba(20,20,20,0.55);
+  backdrop-filter: blur(24px) saturate(180%);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 100px;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 4;
+  transition: opacity var(--dur) var(--ease);
+}
+.live-handle.is-visible { opacity: 1; pointer-events: auto; }
+.live-handle svg { width: 14px; height: 14px; opacity: 0.8; }
+
+/* First-time chrome-hide coach mark */
+.live-hint {
+  position: absolute;
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 36px);
+  left: 50%; transform: translate(-50%, 8px);
+  padding: 12px 18px;
+  font-size: 13px; font-weight: 500;
+  color: white;
+  background: rgba(20,20,20,0.7);
+  backdrop-filter: blur(30px) saturate(180%);
+  -webkit-backdrop-filter: blur(30px) saturate(180%);
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 100px;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 5;
+  transition: opacity var(--dur) var(--ease), transform var(--dur) var(--ease);
+}
+.live-hint.is-visible { opacity: 1; transform: translate(-50%, 0); }
 
 .glass {
   background: rgba(20,20,20,0.5);
@@ -1153,6 +1199,11 @@ img { display: block; max-width: 100%; }
         </div>
       </div>
     </div>
+    <button class="live-handle" id="live-handle" aria-label="Show controls">
+      <span id="live-handle-label">AMD</span>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+    </button>
+    <div class="live-hint" id="live-hint">Tap anywhere to show controls</div>
   </section>
 
   <!-- CALIBRATION -->
@@ -1935,23 +1986,59 @@ function showCamOverlay({ title, body, enable = true } = {}){
 function hideCamOverlay(){ el('cam-overlay').classList.remove('is-visible'); }
 
 // ---------- Chrome auto-hide ----------
+// Follows the Apple TV / Photos pattern: full chrome fades out after 3.4s,
+// a minimal handle stays visible so users always know where to tap, and
+// the first time the chrome hides in a session we show a brief coach mark.
 function setupChromeAutoHide(){
   const chrome = el('live-chrome');
+  const handle = el('live-handle');
+  const hint = el('live-hint');
   let timer;
+  let hintTimer;
+
   const show = () => {
     chrome.classList.remove('is-hidden');
+    handle.classList.remove('is-visible');
     clearTimeout(timer);
     if (!state.autoHide) return;
     timer = setTimeout(() => {
-      if (state.screen === 'live' && !el('overflow-menu').classList.contains('is-open')) {
-        chrome.classList.add('is-hidden');
+      if (state.screen !== 'live') return;
+      if (el('overflow-menu').classList.contains('is-open')) return;
+      if (el('cam-overlay').classList.contains('is-visible')) return;
+      chrome.classList.add('is-hidden');
+      // Reveal the always-on handle so users have a tap target
+      const label = currentDisease()?.short || 'EDS';
+      el('live-handle-label').textContent = label;
+      handle.classList.add('is-visible');
+      // First-time coach mark
+      const prefs = loadPrefs();
+      if (!prefs.sawChromeHint) {
+        hint.classList.add('is-visible');
+        clearTimeout(hintTimer);
+        hintTimer = setTimeout(() => hint.classList.remove('is-visible'), 2800);
+        prefs.sawChromeHint = true;
+        savePrefs(prefs);
       }
     }, 3400);
   };
-  ['pointermove','pointerdown','keydown','touchstart'].forEach(ev => document.addEventListener(ev, () => {
-    if (state.screen === 'live') show();
+
+  ['pointerdown','touchstart','keydown'].forEach(ev => document.addEventListener(ev, () => {
+    if (state.screen === 'live') { hint.classList.remove('is-visible'); show(); }
   }));
-  document.body.addEventListener('screen-change', e => { if (e.detail === 'live') show(); });
+  // Pointermove shouldn't force a re-show on mobile (constant finger-on-glass),
+  // but on desktop it's helpful. Only trigger when there's actual movement.
+  let lastMove = 0;
+  document.addEventListener('pointermove', (e) => {
+    if (state.screen !== 'live') return;
+    if (e.pointerType === 'touch') return;
+    const now = Date.now(); if (now - lastMove < 500) return; lastMove = now;
+    show();
+  });
+  handle.addEventListener('click', e => { e.stopPropagation(); show(); });
+  document.body.addEventListener('screen-change', e => {
+    if (e.detail === 'live') show();
+    else { chrome.classList.remove('is-hidden'); handle.classList.remove('is-visible'); hint.classList.remove('is-visible'); }
+  });
 }
 
 // ---------- Panning (device motion + drag) ----------
@@ -2076,9 +2163,11 @@ function renderRecents(){
         <div class="t1">${d?.name || 'Unknown'} · ${stageName(r.stage)}</div>
         <div class="t2">${e?.name || 'Unknown'} · ${timeAgo(r.ts)}</div>
       </div>
-      <button class="btn sm secondary">Relaunch</button>
+      <div class="chevron" aria-hidden="true">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+      </div>
     `;
-    row.querySelector('button').addEventListener('click', () => {
+    row.addEventListener('click', () => {
       state.diseaseId = r.diseaseId;
       state.environmentId = r.environmentId;
       state.stage = r.stage;
