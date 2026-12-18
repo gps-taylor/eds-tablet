@@ -311,18 +311,80 @@ img { display: block; max-width: 100%; }
   position: absolute; inset: 0;
   pointer-events: none;
 }
+/* Stage controls anchored to the image's bottom edge — always visible with the preview */
+.stage-overlay {
+  position: absolute;
+  left: 14px; right: 14px; bottom: 14px;
+  z-index: 3;
+  padding: 12px 14px 14px;
+  background: rgba(14, 12, 10, 0.55);
+  backdrop-filter: blur(28px) saturate(180%);
+  -webkit-backdrop-filter: blur(28px) saturate(180%);
+  border: 1px solid rgba(255,255,255,0.14);
+  border-radius: 18px;
+  box-shadow: 0 10px 32px rgba(0,0,0,0.25);
+  display: flex; flex-direction: column; gap: 10px;
+}
+.stage-overlay-row { display: flex; align-items: center; gap: 12px; }
+.stage-seg-overlay {
+  flex: 1;
+  background: rgba(255,255,255,0.1);
+  padding: 3px;
+  border-radius: 10px;
+}
+.stage-seg-overlay button {
+  padding: 8px 10px;
+  border-radius: 8px;
+  font-size: 13px; font-weight: 500;
+  color: rgba(255,255,255,0.78);
+  transition: all var(--dur-fast) var(--ease);
+}
+.stage-seg-overlay button:hover { color: #fff; }
+.stage-seg-overlay button.is-active {
+  background: #fff;
+  color: #111;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+}
+.stage-value-overlay {
+  color: rgba(255,255,255,0.88);
+  min-width: 42px; text-align: right;
+  font-variant-numeric: tabular-nums;
+  font-size: 13px; font-weight: 500;
+}
+.slider-overlay {
+  flex: none;
+  width: 100%;
+  background: rgba(255,255,255,0.22);
+  height: 5px;
+  border: 1px solid rgba(255,255,255,0.08);
+}
+.slider-overlay::-webkit-slider-thumb {
+  width: 20px; height: 20px;
+  background: #fff;
+  border: 2px solid rgba(0,0,0,0.12);
+  box-shadow: 0 3px 10px rgba(0,0,0,0.45);
+}
+.slider-overlay::-moz-range-thumb {
+  width: 20px; height: 20px;
+  background: #fff;
+  border: 2px solid rgba(0,0,0,0.12);
+  box-shadow: 0 3px 10px rgba(0,0,0,0.45);
+}
 .detail-panel {
-  display: flex; flex-direction: column; justify-content: space-between;
+  display: flex; flex-direction: column;
   padding: 8px 4px;
   overflow-y: auto;
+  gap: 22px;
 }
+.detail-head { display: flex; flex-direction: column; gap: 10px; }
 .detail-panel h1 { font-size: 40px; font-weight: 700; letter-spacing: -0.025em; line-height: 1.05; }
-.detail-panel .sub { color: var(--ink-3); margin-top: 8px; font-size: 15px; text-transform: uppercase; letter-spacing: 0.08em; font-weight: 500; }
-.detail-panel .desc { margin-top: 24px; color: var(--ink-2); font-size: 17px; line-height: 1.55; max-width: 44ch; }
-.detail-panel .controls { margin-top: 24px; }
+.detail-panel .sub { color: var(--ink-3); font-size: 13px; text-transform: uppercase; letter-spacing: 0.1em; font-weight: 600; }
+.detail-panel .desc { color: var(--ink-2); font-size: 16px; line-height: 1.55; max-width: 48ch; margin-top: 4px; }
+.subtype-block { display: flex; flex-direction: column; gap: 10px; }
+.subtype-hint { font-size: 12.5px; color: var(--ink-3); line-height: 1.45; }
 .detail-tabs {
   display: flex; gap: 4px;
-  margin: 24px 0 14px;
+  margin-top: 4px;
   padding: 4px;
   background: var(--bg-sunken);
   border-radius: 10px;
@@ -346,9 +408,10 @@ img { display: block; max-width: 100%; }
   font-size: 14.5px; line-height: 1.55;
   color: var(--ink-2);
   min-height: 72px;
+  margin-top: 12px;
 }
 .detail-tab-body p { margin: 0; }
-.detail-panel .label { font-size: 13px; color: var(--ink-3); text-transform: uppercase; letter-spacing: 0.08em; font-weight: 600; margin-bottom: 14px; }
+.detail-panel .label { font-size: 12px; color: var(--ink-3); text-transform: uppercase; letter-spacing: 0.1em; font-weight: 600; }
 .seg {
   display: inline-grid; grid-auto-flow: column; grid-auto-columns: 1fr;
   background: var(--bg-sunken); border-radius: 12px; padding: 4px;
@@ -392,7 +455,106 @@ img { display: block; max-width: 100%; }
   box-shadow: var(--shadow-2);
 }
 .stage-value { min-width: 48px; text-align: right; font-variant-numeric: tabular-nums; color: var(--ink-3); font-size: 14px; }
-.detail-actions { margin-top: auto; display:flex; flex-direction: column; gap: 12px; padding-top: 24px; }
+
+/* Rich CTA cards — the two ways into the simulation */
+.detail-actions { display: flex; flex-direction: column; gap: 10px; }
+.cta-card {
+  position: relative;
+  display: flex; align-items: center; gap: 14px;
+  padding: 14px 16px;
+  background: var(--bg-elev);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  text-align: left;
+  width: 100%;
+  cursor: pointer;
+  transition: transform var(--dur-fast) var(--ease),
+              box-shadow var(--dur-fast) var(--ease),
+              border-color var(--dur-fast) var(--ease),
+              background var(--dur-fast) var(--ease);
+}
+.cta-card:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 10px 28px rgba(0,0,0,0.08);
+  border-color: var(--line-strong);
+}
+.cta-card:active { transform: translateY(0) scale(0.995); }
+.cta-primary {
+  background: linear-gradient(135deg, #171615 0%, #2a2724 100%);
+  border-color: #171615;
+  color: #fff;
+}
+.cta-primary:hover {
+  box-shadow: 0 14px 36px rgba(0,0,0,0.3);
+  border-color: #2a2724;
+}
+.cta-media {
+  width: 46px; height: 46px;
+  border-radius: 12px;
+  flex-shrink: 0;
+  display: grid; place-items: center;
+  background: var(--bg-sunken);
+  color: var(--ink-2);
+}
+.cta-primary .cta-media {
+  background: rgba(255,255,255,0.1);
+  color: #fff;
+}
+.cta-media svg { width: 22px; height: 22px; }
+.cta-body { flex: 1; min-width: 0; }
+.cta-label {
+  display: inline-block;
+  font-size: 10px; font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  padding: 2px 7px;
+  border-radius: 100px;
+  background: rgba(255,255,255,0.14);
+  color: #fff;
+  margin-bottom: 6px;
+}
+.cta-title {
+  font-size: 15.5px; font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.25;
+}
+.cta-sub {
+  font-size: 13px; color: var(--ink-3);
+  margin-top: 3px; line-height: 1.35;
+}
+.cta-primary .cta-sub { color: rgba(255,255,255,0.7); }
+.cta-arrow {
+  color: var(--ink-3);
+  width: 16px; height: 16px;
+  flex-shrink: 0;
+  transition: transform var(--dur-fast) var(--ease);
+}
+.cta-primary .cta-arrow { color: rgba(255,255,255,0.75); }
+.cta-card:hover .cta-arrow { transform: translateX(2px); }
+/* Mini 2x2 scene-grid tile — hints at the environment picker inside */
+.cta-grid {
+  width: 46px; height: 46px;
+  border-radius: 12px;
+  overflow: hidden;
+  flex-shrink: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 1fr 1fr;
+  gap: 2px;
+  background: var(--bg-sunken);
+}
+.cta-grid .g {
+  background-size: cover;
+  background-position: center;
+  background-color: var(--bg-sunken);
+}
+.cta-grid .g.more {
+  background: var(--ink);
+  color: #fff;
+  font-size: 10.5px; font-weight: 600;
+  display: grid; place-items: center;
+  letter-spacing: 0.02em;
+}
 
 /* === Environment picker === */
 #environment { background: var(--bg); overflow: hidden; }
@@ -1041,25 +1203,35 @@ img { display: block; max-width: 100%; }
     position: absolute;
     inset: calc(env(safe-area-inset-top, 0px) + 76px) 16px 0;
     grid-template-columns: 1fr;
-    grid-template-rows: 44vh auto;
-    gap: 16px;
+    grid-template-rows: 48vh auto;
+    gap: 18px;
     overflow-y: auto;
     touch-action: pan-y;
     overscroll-behavior: contain;
     -webkit-overflow-scrolling: touch;
     padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 140px);
   }
-  .preview-stage { min-height: 260px; border-radius: var(--radius); }
-  .detail-panel { padding: 0; overflow-y: visible; }
+  .preview-stage { min-height: 320px; border-radius: var(--radius); }
+  .stage-overlay {
+    left: 10px; right: 10px; bottom: 10px;
+    padding: 10px 12px 12px; border-radius: 16px;
+    gap: 8px;
+  }
+  .stage-seg-overlay button { padding: 7px 8px; font-size: 12.5px; }
+  .stage-value-overlay { font-size: 12.5px; min-width: 38px; }
+  .detail-panel { padding: 0; overflow-y: visible; gap: 18px; }
   .detail-panel .sub { font-size: 12px; }
   .detail-panel h1 { font-size: 26px; letter-spacing: -0.02em; }
-  .detail-panel .desc { font-size: 15px; margin-top: 14px; max-width: none; }
-  .detail-panel .controls { margin-top: 20px; }
-  .detail-panel .label { font-size: 12px; margin-bottom: 10px; }
+  .detail-panel .desc { font-size: 15px; max-width: none; }
+  .detail-panel .label { font-size: 12px; }
   .seg button { padding: 10px 8px; font-size: 13px; }
-  .slider-row { gap: 12px; margin-top: 16px; }
-  .detail-actions { padding-top: 18px; }
-  .btn { padding: 14px 18px; font-size: 15px; }
+  .detail-actions { gap: 10px; }
+  .cta-card { padding: 13px 14px; gap: 12px; border-radius: 14px; }
+  .cta-media, .cta-grid { width: 42px; height: 42px; border-radius: 10px; }
+  .cta-media svg { width: 20px; height: 20px; }
+  .cta-title { font-size: 15px; }
+  .cta-sub { font-size: 12.5px; }
+  .cta-label { font-size: 9.5px; padding: 2px 6px; }
 
   /* Environment picker — bottom-safe for iOS Safari */
   .env-wrap { inset: calc(env(safe-area-inset-top, 0px) + 76px) 0 0; }
@@ -1272,12 +1444,56 @@ img { display: block; max-width: 100%; }
       <div class="preview-stage">
         <div class="scene" id="detail-scene"></div>
         <div class="fx" id="detail-fx"></div>
+        <!-- Stage controls anchored to the image so patients see what they change -->
+        <div class="stage-overlay" id="stage-overlay">
+          <div class="stage-overlay-row">
+            <div class="seg stage-seg-overlay" id="stage-seg">
+              <button data-stage="early" class="is-active">Early</button>
+              <button data-stage="moderate">Moderate</button>
+              <button data-stage="advanced">Advanced</button>
+            </div>
+            <div class="stage-value stage-value-overlay" id="stage-value">25%</div>
+          </div>
+          <input class="slider slider-overlay" type="range" min="0" max="100" value="25" id="stage-slider" aria-label="Severity">
+        </div>
       </div>
       <div class="detail-panel">
-        <div>
+        <div class="detail-head">
           <div class="sub" id="detail-sub">Central vision loss</div>
           <h1 id="detail-title">Age-related macular degeneration</h1>
           <p class="desc" id="detail-desc">A gradual loss of central vision from damage to the macula. Peripheral vision is preserved; reading, faces, and fine detail become harder.</p>
+        </div>
+
+        <div id="subtype-block" class="subtype-block" style="display:none">
+          <div class="label">Type</div>
+          <div class="seg" id="subtype-seg"></div>
+          <div id="subtype-hint" class="subtype-hint"></div>
+        </div>
+
+        <div class="detail-actions">
+          <button class="cta-card cta-primary" id="to-live-camera">
+            <div class="cta-media cta-media-cam">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+                <circle cx="12" cy="13" r="4"/>
+              </svg>
+            </div>
+            <div class="cta-body">
+              <div class="cta-label">Live</div>
+              <div class="cta-title">See it through your camera</div>
+              <div class="cta-sub">Your actual surroundings, right now</div>
+            </div>
+            <svg class="cta-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
+          </button>
+
+          <button class="cta-card cta-secondary" id="to-environment">
+            <div class="cta-grid" id="cta-grid"></div>
+            <div class="cta-body">
+              <div class="cta-title">Try a scene</div>
+              <div class="cta-sub" id="cta-env-sub">Everyday places — kitchen, driving, restaurant</div>
+            </div>
+            <svg class="cta-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
+          </button>
         </div>
 
         <div class="detail-tabs" role="tablist">
@@ -1287,28 +1503,6 @@ img { display: block; max-width: 100%; }
           <button class="detail-tab" data-tab="warn" role="tab">When to call</button>
         </div>
         <div class="detail-tab-body" id="detail-tab-body"></div>
-
-        <div class="controls">
-          <div id="subtype-block" style="display:none; margin-bottom: 18px">
-            <div class="label">Type</div>
-            <div class="seg" id="subtype-seg"></div>
-            <div id="subtype-hint" style="font-size: 12.5px; color: var(--ink-3); margin-top: 8px; line-height: 1.45"></div>
-          </div>
-          <div class="label">Stage</div>
-          <div class="seg" id="stage-seg">
-            <button data-stage="early" class="is-active">Early</button>
-            <button data-stage="moderate">Moderate</button>
-            <button data-stage="advanced">Advanced</button>
-          </div>
-          <div class="slider-row">
-            <input class="slider" type="range" min="0" max="100" value="25" id="stage-slider">
-            <div class="stage-value" id="stage-value">25%</div>
-          </div>
-        </div>
-        <div class="detail-actions">
-          <button class="btn" id="to-environment">Choose environment</button>
-          <button class="btn secondary" id="to-live-camera">Start with camera</button>
-        </div>
       </div>
     </div>
   </section>
@@ -2309,7 +2503,32 @@ function updateDetailScene(){
   qsa('.detail-tab').forEach(t => t.classList.toggle('is-active', t.dataset.tab === 'overview'));
   renderDetailTab('overview');
   renderSubtypePicker();
+  renderCtaScenes();
   setStage(state.stage);
+}
+
+// Populate the "Try a scene" CTA with a 2x2 preview of real environment
+// thumbnails plus a +N tile. Keeps the card honest about what's inside.
+function renderCtaScenes(){
+  const grid = el('cta-grid');
+  const sub  = el('cta-env-sub');
+  if (!grid) return;
+  // Non-camera scenes first — the camera is already the primary CTA above.
+  const scenes = ENVIRONMENTS.filter(e => e.kind !== 'camera');
+  const picks = scenes.slice(0, 3);
+  const remaining = Math.max(0, scenes.length - 3);
+  grid.innerHTML = '';
+  picks.forEach(e => {
+    const g = document.createElement('div');
+    g.className = 'g';
+    g.style.backgroundImage = `url('${(e.thumb || e.img)}')`;
+    grid.appendChild(g);
+  });
+  const more = document.createElement('div');
+  more.className = 'g more';
+  more.textContent = remaining > 0 ? '+' + remaining : '';
+  grid.appendChild(more);
+  if (sub) sub.textContent = `${scenes.length} everyday scenes — kitchen, driving, restaurant, and more`;
 }
 
 function renderSubtypePicker(){
