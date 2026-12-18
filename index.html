@@ -228,6 +228,82 @@ img { display: block; max-width: 100%; }
   font-size: 14.5px;
 }
 
+/* === Persona selector ===
+   First-run screen that asks the single question that reshapes the whole
+   app: who are you? Patient and caregiver land on the same feeling-first
+   experience; student unlocks the clinical depth. */
+#persona {
+  background: var(--bg);
+  overflow: hidden;
+}
+.persona-wrap {
+  position: absolute; inset: 0;
+  display: flex; flex-direction: column;
+  padding: calc(env(safe-area-inset-top, 0px) + 44px) 40px calc(env(safe-area-inset-bottom, 0px) + 32px);
+  max-width: 560px;
+  margin: 0 auto;
+  justify-content: center;
+}
+.persona-brand { margin-bottom: 28px; opacity: 0.68; }
+.persona-hero { margin-bottom: 28px; }
+.persona-title {
+  font-size: 40px; font-weight: 700;
+  letter-spacing: -0.03em; line-height: 1.02;
+  margin-bottom: 10px;
+}
+.persona-lede {
+  color: var(--ink-2); font-size: 17px; line-height: 1.4;
+}
+.persona-cards {
+  display: flex; flex-direction: column; gap: 12px;
+  margin-bottom: 18px;
+}
+.persona-card {
+  display: flex; align-items: center; gap: 16px;
+  padding: 18px 20px;
+  background: var(--bg-elev);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  text-align: left;
+  cursor: pointer;
+  transition: transform var(--dur-fast) var(--ease),
+              box-shadow var(--dur-fast) var(--ease),
+              border-color var(--dur-fast) var(--ease);
+}
+.persona-card:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 10px 28px rgba(0,0,0,0.08);
+  border-color: var(--line-strong);
+}
+.persona-card:active { transform: translateY(0) scale(0.995); }
+.persona-ico {
+  flex-shrink: 0;
+  width: 52px; height: 52px;
+  border-radius: 100px;
+  display: grid; place-items: center;
+  color: #fff;
+}
+.persona-ico svg { width: 26px; height: 26px; }
+.persona-body { flex: 1; min-width: 0; }
+.persona-label {
+  font-size: 17px; font-weight: 600;
+  letter-spacing: -0.015em;
+  color: var(--ink-1);
+}
+.persona-sub {
+  font-size: 13.5px; color: var(--ink-3);
+  margin-top: 2px; line-height: 1.35;
+}
+.persona-skip {
+  background: transparent;
+  color: var(--ink-3);
+  font-size: 13.5px;
+  padding: 10px;
+  align-self: center;
+  transition: color var(--dur-fast) var(--ease);
+}
+.persona-skip:hover { color: var(--ink-1); }
+
 /* Home hero — warm, personal, and sets the tone */
 .home-hero { margin-bottom: 28px; max-width: 72ch; }
 .home-eyebrow {
@@ -641,6 +717,75 @@ img { display: block; max-width: 100%; }
 .redflag-text {
   font-size: 14px; line-height: 1.4;
   color: #5a1c0a; font-weight: 500;
+}
+
+/* Persona switch chip row inside Account */
+.persona-switch {
+  display: flex;
+  gap: 6px;
+  padding: 4px;
+  background: var(--bg-sunken);
+  border-radius: 12px;
+  margin: 0 20px;
+}
+.persona-switch-opt {
+  flex: 1;
+  padding: 10px 12px;
+  border-radius: 9px;
+  font-size: 13.5px; font-weight: 500;
+  color: var(--ink-2);
+  text-align: center;
+  transition: background var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease), box-shadow var(--dur-fast) var(--ease);
+}
+.persona-switch-opt:hover { color: var(--ink); }
+.persona-switch-opt.is-active {
+  background: var(--bg-elev);
+  color: var(--ink);
+  box-shadow: var(--shadow-1);
+}
+.row-note {
+  font-size: 12.5px; color: var(--ink-3);
+  padding: 10px 20px 0;
+}
+
+/* === Persona-aware visibility ===
+   Facts, red-flag headline stays for both. Clinical tabs are student-only;
+   story blocks are plain-only. Keeps the same DOM, flips the view. */
+body.mode-plain #detail-facts,
+body.mode-plain #detail-tabs,
+body.mode-plain #detail-tab-body { display: none !important; }
+body.mode-student #story-blocks { display: none !important; }
+
+/* Story blocks for patient / loved-one — warm, narrative, scannable */
+.story-blocks { display: flex; flex-direction: column; gap: 10px; }
+.story-block {
+  display: flex; gap: 12px;
+  padding: 14px 16px;
+  background: var(--bg-elev);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+}
+.story-ico {
+  flex-shrink: 0;
+  width: 36px; height: 36px;
+  border-radius: 10px;
+  display: grid; place-items: center;
+  background: var(--bg-sunken);
+  color: var(--ink-2);
+}
+.story-ico svg { width: 18px; height: 18px; }
+.story-helps .story-ico { background: #e6f3ea; color: #3b7a4f; }
+.story-today .story-ico { background: #fbf0dd; color: #a06b1d; }
+.story-body { flex: 1; min-width: 0; }
+.story-label {
+  font-size: 10.5px; font-weight: 600;
+  letter-spacing: 0.12em; text-transform: uppercase;
+  color: var(--ink-3);
+  margin-bottom: 4px;
+}
+.story-text {
+  font-size: 14.5px; line-height: 1.5;
+  color: var(--ink-1);
 }
 
 /* Tab body — paragraphs become light scannable bullet rows */
@@ -1523,6 +1668,18 @@ img { display: block; max-width: 100%; }
   #signin { padding: 24px; }
   .signin-card { gap: 22px; }
 
+  /* Persona selector */
+  .persona-wrap {
+    padding: calc(env(safe-area-inset-top, 0px) + 24px) 22px calc(env(safe-area-inset-bottom, 0px) + 22px);
+  }
+  .persona-title { font-size: 30px; }
+  .persona-lede { font-size: 15px; }
+  .persona-card { padding: 16px 18px; gap: 14px; border-radius: 16px; }
+  .persona-ico { width: 46px; height: 46px; }
+  .persona-ico svg { width: 22px; height: 22px; }
+  .persona-label { font-size: 16px; }
+  .persona-sub { font-size: 13px; }
+
   /* Home */
   .home-wrap { padding: calc(env(safe-area-inset-top, 0px) + 76px) 20px 140px; }
   .home-hero { margin-bottom: 22px; }
@@ -1738,6 +1895,57 @@ img { display: block; max-width: 100%; }
     </div>
   </section>
 
+  <!-- PERSONA — asked once on first launch. The answer shapes the whole app:
+       patient/loved-one gets a feeling-first, low-text story; student keeps
+       the clinical depth. Change later from Account. -->
+  <section class="screen" id="persona">
+    <div class="persona-wrap">
+      <div class="persona-brand">
+        <div class="wordmark sm"><span>Eye Disease</span><span>Sim<span class="blur">ulator</span></span></div>
+      </div>
+      <div class="persona-hero">
+        <h1 class="persona-title">Before we start —</h1>
+        <p class="persona-lede">So we can shape this around you.</p>
+      </div>
+      <div class="persona-cards">
+        <button class="persona-card" data-persona="patient">
+          <div class="persona-ico" style="background: linear-gradient(135deg,#f5c99b,#e49565)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/>
+            </svg>
+          </div>
+          <div class="persona-body">
+            <div class="persona-label">I'm a patient</div>
+            <div class="persona-sub">I've been diagnosed, or I'm wondering.</div>
+          </div>
+        </button>
+        <button class="persona-card" data-persona="caregiver">
+          <div class="persona-ico" style="background: linear-gradient(135deg,#a7cfe6,#5e9dc7)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 21s-7-4.5-7-11a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 6.5-7 11-7 11z"/>
+            </svg>
+          </div>
+          <div class="persona-body">
+            <div class="persona-label">Someone I love has it</div>
+            <div class="persona-sub">I want to understand what they see.</div>
+          </div>
+        </button>
+        <button class="persona-card" data-persona="student">
+          <div class="persona-ico" style="background: linear-gradient(135deg,#b5d9bb,#6fa876)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 9l9-5 9 5-9 5-9-5z"/><path d="M7 11v5c0 1.5 2.2 2.8 5 2.8s5-1.3 5-2.8v-5"/>
+            </svg>
+          </div>
+          <div class="persona-body">
+            <div class="persona-label">I'm a student or clinician</div>
+            <div class="persona-sub">Give me the clinical detail too.</div>
+          </div>
+        </button>
+      </div>
+      <button class="persona-skip" id="persona-skip">Skip for now</button>
+    </div>
+  </section>
+
   <!-- SIGN IN -->
   <section class="screen" id="signin">
     <div class="signin-card">
@@ -1933,7 +2141,35 @@ img { display: block; max-width: 100%; }
           </button>
         </div>
 
-        <div class="detail-tabs" role="tablist">
+        <!-- Plain-mode (patient/caregiver) story blocks. Hidden in student
+             mode. Written as narrative, not as clinical tabs. -->
+        <div class="story-blocks" id="story-blocks">
+          <div class="story-block story-helps">
+            <div class="story-ico" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 21s-7-4.5-7-11a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 6.5-7 11-7 11z"/>
+              </svg>
+            </div>
+            <div class="story-body">
+              <div class="story-label">What helps</div>
+              <div class="story-text" id="story-helps-text">…</div>
+            </div>
+          </div>
+          <div class="story-block story-today">
+            <div class="story-ico" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/>
+              </svg>
+            </div>
+            <div class="story-body">
+              <div class="story-label">What you can do today</div>
+              <div class="story-text" id="story-today-text">…</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Clinical tabs — visible in student mode only -->
+        <div class="detail-tabs" role="tablist" id="detail-tabs">
           <button class="detail-tab is-active" data-tab="overview" role="tab">Overview</button>
           <button class="detail-tab" data-tab="treatment" role="tab">Treatment</button>
           <button class="detail-tab" data-tab="athome" role="tab">At home</button>
@@ -2094,6 +2330,16 @@ img { display: block; max-width: 100%; }
       <div class="stat"><div class="k">Sessions</div><div class="v">148</div></div>
       <div class="stat"><div class="k">Patients this month</div><div class="v">42</div></div>
       <div class="stat"><div class="k">Headsets paired</div><div class="v">3</div></div>
+    </div>
+
+    <div class="section" style="margin-top:28px">
+      <div class="section-title">Who you are</div>
+      <div class="persona-switch" id="persona-switch">
+        <button class="persona-switch-opt" data-persona="patient">Patient</button>
+        <button class="persona-switch-opt" data-persona="caregiver">Loved one</button>
+        <button class="persona-switch-opt" data-persona="student">Student</button>
+      </div>
+      <div class="row-note" id="persona-switch-note">Shapes the app's language and depth.</div>
     </div>
 
     <div class="section" style="margin-top:28px">
@@ -2603,6 +2849,26 @@ function markWelcomed(){
   try { localStorage.setItem(WELCOME_KEY, '1'); } catch {}
 }
 
+// Persona — the single setting that reshapes the whole app.
+// 'patient' and 'caregiver' map to the same feeling-first experience;
+// 'student' unlocks the full clinical depth.
+const PERSONA_KEY = 'eds-companion-persona';
+function loadPersona(){
+  try { return localStorage.getItem(PERSONA_KEY); } catch { return null; }
+}
+function savePersona(p){
+  try { localStorage.setItem(PERSONA_KEY, p); } catch {}
+}
+// "plain" covers patient + caregiver (same simplified view).
+function personaMode(){
+  const p = loadPersona();
+  return p === 'student' ? 'student' : 'plain';
+}
+function applyPersonaMode(){
+  document.body.classList.toggle('mode-student', personaMode() === 'student');
+  document.body.classList.toggle('mode-plain', personaMode() === 'plain');
+}
+
 // Time-of-day greeting for the home eyebrow — small human touch that
 // makes the app feel addressed to the person in front of it.
 function greeting(){
@@ -2663,10 +2929,14 @@ document.addEventListener('DOMContentLoaded', () => {
   renderQuickRow();
   renderEnvScroll();
   bindUI();
+  applyPersonaMode();
   go('splash', { push: false });
-  // Prototype — no auth wall. Straight to the library.
-  // The welcome card on home handles first-time orientation.
-  setTimeout(() => go('home', { push: false }), 1100);
+  // On first run (no persona picked yet) the persona screen gates the app.
+  // After that, splash → home directly.
+  setTimeout(() => {
+    const next = loadPersona() ? 'home' : 'persona';
+    go(next, { push: false });
+  }, 1100);
 });
 
 function applyPrefs(){
@@ -2685,10 +2955,45 @@ function applyPrefs(){
   renderHomeHero();
 }
 
+function syncPersonaSwitch(){
+  const current = loadPersona() || 'patient';
+  qsa('#persona-switch .persona-switch-opt').forEach(b => {
+    b.classList.toggle('is-active', b.dataset.persona === current);
+  });
+  const note = el('persona-switch-note');
+  if (note) {
+    const t = {
+      patient:   'Feeling-first. No clinical jargon unless you ask for it.',
+      caregiver: 'Understanding what someone you love is living with.',
+      student:   'Clinical detail, prevalence, treatment options — the full picture.',
+    };
+    note.textContent = t[current] || t.patient;
+  }
+}
+
 function renderHomeHero(){
   const eyebrow = el('home-eyebrow');
   if (eyebrow) {
     eyebrow.textContent = isFirstVisit() ? 'Welcome' : greeting();
+  }
+  // Persona-aware headline and lede — the app speaks to the person it's for.
+  const title = document.querySelector('.home-title');
+  const lede = document.querySelector('.home-lede');
+  const persona = loadPersona();
+  if (title && lede) {
+    if (persona === 'patient') {
+      title.textContent = 'See what you see.';
+      lede.textContent = 'Feel the arc of a condition before it feels you. Pick what you want to understand, and watch how it unfolds.';
+    } else if (persona === 'caregiver') {
+      title.textContent = 'See what they see.';
+      lede.textContent = 'Understand what someone you love is living with. Pick a condition and watch how it changes over time.';
+    } else if (persona === 'student') {
+      title.textContent = 'Fifteen conditions. One simulator.';
+      lede.textContent = 'Each one is dialed through its clinical stages with narration. Camera passthrough, everyday scenes, and the data behind each.';
+    } else {
+      title.textContent = 'See what they see.';
+      lede.textContent = 'Fifteen eye conditions, rendered live through your camera or in everyday scenes. Built so doctors, patients, families, and students can share the same view.';
+    }
   }
   const welcome = el('welcome-card');
   if (welcome) {
@@ -2707,6 +3012,43 @@ function bindUI(){
   el('signin-continue').addEventListener('click', () => go('home'));
   el('signin-apple').addEventListener('click', () => go('home'));
   el('signin-google').addEventListener('click', () => go('home'));
+
+  // Persona cards — pick once, drives the whole experience.
+  qsa('#persona .persona-card').forEach(card => {
+    card.addEventListener('click', () => {
+      const p = card.dataset.persona;
+      if (p) {
+        savePersona(p);
+        applyPersonaMode();
+        renderHomeHero();
+        syncPersonaSwitch();
+      }
+      go('home', { push: false });
+    });
+  });
+  const personaSkip = el('persona-skip');
+  if (personaSkip) {
+    personaSkip.addEventListener('click', () => {
+      savePersona('patient'); // default to the patient experience
+      applyPersonaMode();
+      renderHomeHero();
+      syncPersonaSwitch();
+      go('home', { push: false });
+    });
+  }
+  // Persona switch inside Account — change persona at any time without
+  // reinstalling or clearing storage.
+  qsa('#persona-switch .persona-switch-opt').forEach(btn => {
+    btn.addEventListener('click', () => {
+      savePersona(btn.dataset.persona);
+      applyPersonaMode();
+      renderHomeHero();
+      syncPersonaSwitch();
+      // If the user is on the detail page via account nav, re-render to
+      // reflect the new mode.
+      if (state.screen === 'disease') updateDetailScene();
+    });
+  });
 
   // Welcome card dismiss — one-time orientation, stored in localStorage.
   const welcomeDismiss = el('welcome-dismiss');
@@ -2919,6 +3261,7 @@ function bindUI(){
     if (e.detail === 'environment') el('env-condition-tag').textContent = `${currentDisease().name} · ${stageName(state.stage)}`;
     if (e.detail === 'disease') updateDetailScene();
     if (e.detail === 'home') renderQuickRow();
+    if (e.detail === 'account') syncPersonaSwitch();
   });
   el('cal-skip').addEventListener('click', () => {
     state.gaze = false;
@@ -3237,16 +3580,55 @@ function updateDetailScene(){
   // Plain-English headline replaces the dense opening paragraph
   const headlineEl = el('detail-headline');
   if (headlineEl) headlineEl.textContent = d.headline || d.desc;
-  // Scannable fact pills
+  // Scannable fact pills (hidden in plain mode via CSS)
   renderFactPills(d);
   // Critical safety callout — always visible above the tabs
   renderRedFlag(d);
+  // Patient/caregiver story blocks — distilled from the longer-form content
+  renderStoryBlocks(d);
   el('detail-scene').style.backgroundImage = `url('${d.img.replace('w=1600','w=1400')}')`;
   qsa('.detail-tab').forEach(t => t.classList.toggle('is-active', t.dataset.tab === 'overview'));
   renderDetailTab('overview');
   renderSubtypePicker();
   renderCtaScenes();
+  // Rewrite the primary CTA copy for patients so "my camera" reads as
+  // "see your own world through this condition" rather than a clinical demo.
+  const ctaLabel = document.querySelector('#to-live-camera .cta-label');
+  const ctaTitle = document.querySelector('#to-live-camera .cta-title');
+  const ctaSub   = document.querySelector('#to-live-camera .cta-sub');
+  if (ctaLabel && ctaTitle && ctaSub) {
+    const mode = personaMode();
+    if (mode === 'plain') {
+      ctaLabel.textContent = 'Live';
+      ctaTitle.textContent = 'See your world this way';
+      ctaSub.textContent = 'Point your camera and feel what it would be like';
+    } else {
+      ctaLabel.textContent = 'Live';
+      ctaTitle.textContent = 'See it through your camera';
+      ctaSub.textContent = 'Your actual surroundings, right now';
+    }
+  }
   setStage(state.stage);
+}
+
+// Distill the full clinical text into one short story-block sentence each.
+// If a disease ships with structured fields, prefer those; otherwise reduce
+// the long desc/treatment/atHome content down to a single friendly line.
+function firstSentence(s){
+  if (!s) return '';
+  const m = s.match(/^.+?[.!?](?=\s|$)/);
+  return (m ? m[0] : s).trim();
+}
+function renderStoryBlocks(d){
+  const helpsEl = el('story-helps-text');
+  const todayEl = el('story-today-text');
+  if (!helpsEl || !todayEl) return;
+  // "What helps" — pulled from the first sentence of treatment, which is
+  // the most reassuring, action-oriented line in the clinical copy.
+  helpsEl.textContent = d.helps || firstSentence(d.treatment) || '';
+  // "What you can do today" — pulled from the first sentence of atHome,
+  // the most concrete behavior the person can change this week.
+  todayEl.textContent = d.today || firstSentence(d.atHome) || '';
 }
 
 // Pick a small glyph for a fact pill based on its wording. Keeps the
