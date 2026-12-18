@@ -303,7 +303,35 @@ img { display: block; max-width: 100%; }
 .detail-panel h1 { font-size: 40px; font-weight: 700; letter-spacing: -0.025em; line-height: 1.05; }
 .detail-panel .sub { color: var(--ink-3); margin-top: 8px; font-size: 15px; text-transform: uppercase; letter-spacing: 0.08em; font-weight: 500; }
 .detail-panel .desc { margin-top: 24px; color: var(--ink-2); font-size: 17px; line-height: 1.55; max-width: 44ch; }
-.detail-panel .controls { margin-top: 36px; }
+.detail-panel .controls { margin-top: 24px; }
+.detail-tabs {
+  display: flex; gap: 4px;
+  margin: 24px 0 14px;
+  padding: 4px;
+  background: var(--bg-sunken);
+  border-radius: 10px;
+}
+.detail-tab {
+  flex: 1;
+  padding: 8px 10px;
+  border-radius: 7px;
+  font-size: 13px; font-weight: 500;
+  color: var(--ink-3);
+  transition: all var(--dur-fast) var(--ease);
+  white-space: nowrap;
+}
+.detail-tab:hover { color: var(--ink); }
+.detail-tab.is-active {
+  background: var(--bg-elev);
+  color: var(--ink);
+  box-shadow: var(--shadow-1);
+}
+.detail-tab-body {
+  font-size: 14.5px; line-height: 1.55;
+  color: var(--ink-2);
+  min-height: 72px;
+}
+.detail-tab-body p { margin: 0; }
 .detail-panel .label { font-size: 13px; color: var(--ink-3); text-transform: uppercase; letter-spacing: 0.08em; font-weight: 600; margin-bottom: 14px; }
 .seg {
   display: inline-grid; grid-auto-flow: column; grid-auto-columns: 1fr;
@@ -1013,6 +1041,12 @@ img { display: block; max-width: 100%; }
       <feTurbulence type="fractalNoise" baseFrequency="0.015" numOctaves="2" seed="4"/>
       <feDisplacementMap in="SourceGraphic" scale="0"/>
     </filter>
+    <!-- Metamorphopsia: low-frequency smooth warp that makes straight lines
+         appear to bend — the clinical hallmark of early-stage AMD. -->
+    <filter id="amd-metamorphopsia" x="-10%" y="-10%" width="120%" height="120%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.012 0.018" numOctaves="2" seed="7" result="noise"/>
+      <feDisplacementMap in="SourceGraphic" in2="noise" scale="14" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
   </defs>
 </svg>
 
@@ -1103,6 +1137,15 @@ img { display: block; max-width: 100%; }
           <h1 id="detail-title">Age-related macular degeneration</h1>
           <p class="desc" id="detail-desc">A gradual loss of central vision from damage to the macula. Peripheral vision is preserved; reading, faces, and fine detail become harder.</p>
         </div>
+
+        <div class="detail-tabs" role="tablist">
+          <button class="detail-tab is-active" data-tab="overview" role="tab">Overview</button>
+          <button class="detail-tab" data-tab="treatment" role="tab">Treatment</button>
+          <button class="detail-tab" data-tab="athome" role="tab">At home</button>
+          <button class="detail-tab" data-tab="warn" role="tab">When to call</button>
+        </div>
+        <div class="detail-tab-body" id="detail-tab-body"></div>
+
         <div class="controls">
           <div class="label">Stage</div>
           <div class="seg" id="stage-seg">
@@ -1354,28 +1397,52 @@ img { display: block; max-width: 100%; }
 
 const DISEASES = [
   { id:'amd',     name:'Age-related macular degeneration', short:'AMD',
-    cat:['central'], desc:'A gradual loss of central vision from damage to the macula. Peripheral vision is preserved; reading, faces, and fine detail become harder.',
-    oneLiner:'Central vision loss',
+    cat:['central'],
+    oneLiner:'Straight lines look wavy, central vision fades',
+    desc:'AMD damages the macula — the part of the retina responsible for sharp straight-ahead vision. Peripheral (side) vision is preserved, so walking and navigating stay intact, but reading, recognizing faces, and seeing fine detail become harder. There are two forms: dry (gradual atrophy) and wet (sudden leaking blood vessels).',
+    treatment:'Wet AMD is treated with in-office injections that preserve vision when caught early. Dry AMD is managed with AREDS2 vitamins, a Mediterranean-style diet, smoking cessation, and routine monitoring. Low-vision aids — magnifiers, high-contrast lighting, screen-reader apps — help both forms.',
+    atHome:'Use bright, even lighting for reading. Keep an Amsler grid on the fridge and check each eye separately once a week. A magnifier app on your phone helps for small print and menus.',
+    whenToCall:'Call the office the same day if straight lines suddenly look more wavy, if a new dark spot appears in your central vision, or if colors suddenly look washed out. Early wet AMD is an urgent treatment window.',
     img:'https://images.unsplash.com/photo-1465146344425-f00d5f5c8f07?auto=format&fit=crop&w=1600&q=80' },
   { id:'glaucoma',name:'Glaucoma', short:'Glaucoma',
-    cat:['peripheral'], desc:'Damage to the optic nerve causes peripheral vision to close in over time, producing a tunnel-like field of view.',
-    oneLiner:'Peripheral vision loss',
+    cat:['peripheral'],
+    oneLiner:'Silent side-vision loss over years',
+    desc:'Damage to the optic nerve — usually from elevated eye pressure — causes gradual loss of the visual field. It typically starts with arc-shaped blind spots off to one side that the brain fills in, so most patients do not notice until late. Vision loss is permanent, but further loss is almost always preventable with treatment.',
+    treatment:'Daily pressure-lowering eye drops are the mainstay — they work only if taken every day, forever. Laser treatment (SLT) is a first-line alternative and often lets patients reduce or stop drops. Surgery is reserved for progression despite drops and laser.',
+    atHome:'Take drops at the same time every day — set a phone alarm. Press gently on the inner corner of the eye for one minute after each drop to keep it in the eye. Avoid rubbing your eyes.',
+    whenToCall:'If you notice sudden halos around lights, severe eye pain with nausea, or any sudden loss of vision, go to the ER — that can be an acute angle-closure attack. Otherwise, never skip your routine visual-field and nerve exams.',
     img:'https://images.unsplash.com/photo-1518791841217-8f162f1e1131?auto=format&fit=crop&w=1600&q=80' },
   { id:'dr',      name:'Diabetic retinopathy', short:'DR',
-    cat:['central','blur'], desc:'Damage to the blood vessels of the retina. Vision becomes patchy, with dark floaters, blurred areas, and distortion.',
-    oneLiner:'Scattered patches and blur',
+    cat:['central','blur'],
+    oneLiner:'Diabetes damages the retina',
+    desc:'Years of elevated blood sugar damage the small blood vessels of the retina. Early changes (non-proliferative) are microscopic bleeds and fluid leaks — often no symptoms at all. Later changes (proliferative) include new abnormal blood vessels that bleed into the eye, producing a sudden shower of floaters or a red haze. Diabetic macular edema can occur at any stage and blurs central vision.',
+    treatment:'The most effective treatment is tight control of blood sugar, blood pressure, and cholesterol — ophthalmology partners with your primary care and endocrinology for this. In-office injections treat macular edema and proliferative disease. Laser is used for leaking vessels and to prevent retinal detachment.',
+    atHome:'Keep your A1C in the range your primary care recommends. Check your blood sugar as prescribed. Never skip a dilated eye exam — most diabetic eye damage is painless and symptom-free until late.',
+    whenToCall:'A sudden shower of floaters, a dark curtain across part of your vision, or any sudden vision loss needs same-day attention — that can be a vitreous hemorrhage or retinal detachment. New blurring of central vision needs an urgent visit.',
     img:'https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=1600&q=80' },
   { id:'cataract',name:'Cataract', short:'Cataract',
-    cat:['blur'], desc:'Clouding of the lens creates uniform blur, a yellow-brown tint, and heavy glare around bright light sources.',
-    oneLiner:'Blur and glare',
+    cat:['blur'],
+    oneLiner:'Cloudy lens, blur and heavy glare',
+    desc:'The natural lens inside the eye gradually clouds with age, scattering light and dimming vision. Three main types produce different complaints: nuclear sclerotic (yellowing, distance blur), cortical (spoke-like opacities, night glare), and posterior subcapsular (profound glare in bright light, trouble reading). Cataracts are not dangerous and progression is gradual.',
+    treatment:'There are no drops, exercises, or supplements that reverse cataracts. The only treatment is surgery — a brief outpatient procedure that replaces the cloudy lens with a clear artificial one. Most patients recover functional vision within 24 hours. Timing is a quality-of-life decision, not an emergency.',
+    atHome:'Polarized sunglasses and a wide-brimmed hat reduce daytime glare. For night driving, keep the windshield clean and dim your dashboard. A brighter reading lamp (not harsher — just more light) makes a big difference.',
+    whenToCall:'When the cataract starts affecting activities you care about — driving at night, reading, hobbies, work — it is time to discuss surgery. There is no urgency unless vision is interfering with daily safety.',
     img:'https://images.unsplash.com/photo-1511920170033-f8396924c348?auto=format&fit=crop&w=1600&q=80' },
   { id:'rp',      name:'Retinitis pigmentosa', short:'RP',
-    cat:['peripheral','inherited'], desc:'An inherited condition where peripheral and night vision are lost first. Central vision is preserved until late.',
-    oneLiner:'Tunnel and night vision loss',
+    cat:['peripheral','inherited'],
+    oneLiner:'Night blindness first, then narrowing vision',
+    desc:'An inherited condition in which the retina\'s rod photoreceptors — responsible for dim-light and peripheral vision — die off first. Night blindness usually starts in childhood or young adulthood. Peripheral vision narrows over years to decades. Central daytime vision is preserved until late in the disease.',
+    treatment:'There is no cure, but gene therapy (voretigene for RPE65-linked RP) is approved and more therapies are in trials. Confirming the specific gene variant matters — ask about genetic testing. Low-vision rehabilitation, mobility training, and night-vision aids make a large quality-of-life difference.',
+    atHome:'Leave a nightlight in hallways, bathrooms, and stairwells. Learn routes in daylight before using them at night. Sunglasses in bright conditions reduce bleaching that worsens the transition back to dim light. Consider a cane well before you feel you need one — training is easier early.',
+    whenToCall:'Any new flashes of light, a sudden shower of floaters, or a dark curtain in your vision needs same-day attention — people with RP have higher risk of retinal detachment.',
     img:'https://images.unsplash.com/photo-1483728642387-6c3bdd6c93e5?auto=format&fit=crop&w=1600&q=80' },
   { id:'xlrs',    name:'X-linked retinoschisis', short:'XLRS',
-    cat:['central','inherited'], desc:'An inherited condition that splits the layers of the retina. Central vision is affected, often with a spoke-wheel distortion.',
-    oneLiner:'Inherited central distortion',
+    cat:['central','inherited'],
+    oneLiner:'Inherited central vision loss, usually in boys',
+    desc:'An inherited condition — almost always affecting males — in which the layers of the retina split. The foveal center shows a characteristic cystic "spoke-wheel" pattern on exam. Central visual acuity is reduced, typically stable in childhood, with gradual decline through adulthood. Up to half of patients also have peripheral schisis that raises detachment risk.',
+    treatment:'There is no proven treatment to reverse the central changes; gene therapy trials are active. Carbonic anhydrase inhibitor drops (dorzolamide) sometimes reduce the cystic changes. Peripheral schisis is monitored closely; surgery is sometimes needed for detachment or vitreous hemorrhage.',
+    atHome:'Protective eyewear during sports is essential — minor trauma can trigger a hemorrhage or detachment. School and workplace accommodations help with reading-heavy tasks. Genetic counseling matters for family planning.',
+    whenToCall:'Any new flashes, floaters, or a dark curtain in your vision needs same-day attention — this can mean a retinal detachment or vitreous hemorrhage.',
     img:'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=1600&q=80' },
 ];
 
@@ -1407,34 +1474,34 @@ const ENVIRONMENTS = [
 
 const NARRATIONS = {
   amd: {
-    early: 'Early on, straight lines look slightly wavy and reading becomes tiring.',
-    moderate: 'A soft blur sits in the center of gaze. Words are harder to make out.',
-    advanced: 'A dense blind spot at the center blocks whatever the eye points at.'
+    early: 'See how the straight lines of the door frame and window look wavy? This is the first sign of AMD. Many people notice it on an Amsler grid before anything else.',
+    moderate: 'A soft smudge now sits wherever you look. Reading a menu or recognizing a face across the room becomes effortful. Side vision is still sharp.',
+    advanced: 'A dense blind spot covers the center. People learn to look just off to the side of what they want to see — this is called eccentric viewing.'
   },
   glaucoma: {
-    early: 'Peripheral vision starts narrowing. Easy to miss things at the edges.',
-    moderate: 'The visible field shrinks. Navigating a crowded room grows harder.',
-    advanced: 'Only a narrow tunnel of central vision remains.'
+    early: 'There is an arc-shaped missing area off to one side that the brain fills in. Most people have no idea it is there. This is why routine pressure checks and visual field tests matter.',
+    moderate: 'The missing area has grown. You might bump into a door frame on one side, or miss a step. People often blame clumsiness before realizing they cannot see.',
+    advanced: 'Only a small central island of vision remains, with a crescent off to the side. Walking without help is dangerous. Driving is no longer safe.'
   },
   dr: {
-    early: 'Occasional dark floaters drift through the view.',
-    moderate: 'Scattered patches and blur from retinal bleeding.',
-    advanced: 'Large patches obscure the scene; central detail breaks down.'
+    early: 'Vision looks normal, but tiny leaks and bleeds have already begun. This is why a dilated exam is critical every year — the eye does not warn you.',
+    moderate: 'Scattered dark spots from small hemorrhages. Reading becomes patchy. A central blur suggests the macula is swollen and treatment is likely needed soon.',
+    advanced: 'A sudden red haze or shower of floaters means a bleed into the vitreous. This is an urgent same-day call. Large areas of vision can disappear.'
   },
   cataract: {
-    early: 'A soft haze and slight yellow tint. Lights begin to bloom.',
-    moderate: 'The world feels foggy. Bright lights cause strong glare.',
-    advanced: 'Heavy blur. Colors look muted; faces lose detail.'
+    early: 'Colors start to look slightly yellowed and lights begin to glow around the edges. Glasses may need to be updated more often than usual.',
+    moderate: 'A thin fog sits over everything. Night driving is harder — oncoming headlights starburst. Reading needs more light than it used to.',
+    advanced: 'Heavy blur and strong glare. Colors are muted and washed out. This is the point at which most people choose to proceed with surgery.'
   },
   rp: {
-    early: 'Night vision fades first. Peripheral vision starts to narrow.',
-    moderate: 'Only a central window remains. Bumping into things is common.',
-    advanced: 'A pinhole of vision at the center; dim light disappears.'
+    early: 'Dim light looks dimmer than it should. Moving from a bright room to a dim one, it takes a long time to see anything. Peripheral vision is still fine.',
+    moderate: 'The visible field has narrowed. Steps, curbs, and low objects are easy to miss. Night vision is nearly gone.',
+    advanced: 'Only a central window remains, and dim light is lost entirely. Mobility training and a cane make a large difference in safety.'
   },
   xlrs: {
-    early: 'A faint spoke-wheel pattern in the center. Reading is tiring.',
-    moderate: 'Central detail is fractured. Faces at a distance are hard.',
-    advanced: 'The central area is obscured; eccentric viewing is needed.'
+    early: 'Central detail is slightly fractured — like looking through a cracked lens. Reading at a distance is harder than it should be for a young person.',
+    moderate: 'The spoke-wheel pattern at the fovea blurs out central vision. Classroom boards and distant signs are difficult.',
+    advanced: 'Central vision is obscured. Eccentric viewing and large-print or audio materials help daily tasks.'
   }
 };
 
@@ -1561,6 +1628,15 @@ function bindUI(){
     b.addEventListener('click', () => setStageByName(b.dataset.stage));
   });
   el('stage-slider').addEventListener('input', e => setStage(+e.target.value));
+
+  // Detail-screen tabs (Overview / Treatment / At home / When to call)
+  qsa('.detail-tab').forEach(t => {
+    t.addEventListener('click', () => {
+      qsa('.detail-tab').forEach(x => x.classList.remove('is-active'));
+      t.classList.add('is-active');
+      renderDetailTab(t.dataset.tab);
+    });
+  });
 
   // Detail -> environment / direct live
   el('to-environment').addEventListener('click', () => {
@@ -1766,7 +1842,27 @@ function updateDetailScene(){
   el('detail-sub').textContent = d.oneLiner;
   el('detail-desc').textContent = d.desc;
   el('detail-scene').style.backgroundImage = `url('${d.img.replace('w=1600','w=1400')}')`;
+  // Reset tab to overview on new disease, then render content
+  qsa('.detail-tab').forEach(t => t.classList.toggle('is-active', t.dataset.tab === 'overview'));
+  renderDetailTab('overview');
   setStage(state.stage);
+}
+
+function renderDetailTab(tabId){
+  const d = currentDisease();
+  const body = el('detail-tab-body');
+  if (!body) return;
+  let html = '';
+  if (tabId === 'overview') {
+    html = `<p>${d.desc}</p>`;
+  } else if (tabId === 'treatment') {
+    html = `<p>${d.treatment || ''}</p>`;
+  } else if (tabId === 'athome') {
+    html = `<p>${d.atHome || ''}</p>`;
+  } else if (tabId === 'warn') {
+    html = `<p>${d.whenToCall || ''}</p>`;
+  }
+  body.innerHTML = html;
 }
 
 // ---------- Environment picker ----------
@@ -2307,15 +2403,24 @@ function mkDiv(cls, style){
 }
 
 function mountAMD(c, i){
-  // Central scotoma: radial gradient opaque dark center -> transparent
-  const size = 18 + i * 60; // % of width
-  const opacity = 0.65 + i * 0.3;
-  const spot = mkDiv('fx-vignette', {
-    background: `radial-gradient(circle at 50% 50%, rgba(25,20,15,${opacity}) 0%, rgba(25,20,15,${opacity * 0.9}) ${size*0.4}%, rgba(25,20,15,0) ${size}%)`
+  // AMD progression modeled clinically:
+  //   early (i low)       → metamorphopsia: wavy distortion of lines, minimal scotoma
+  //   intermediate (i mid)→ growing central blur + mild distortion
+  //   advanced (i high)   → dense central scotoma (geographic atrophy)
+  // The displacement filter renders the wavy-line sensation patients describe.
+  const size = 14 + i * 56;       // scotoma radius grows with stage
+  const scotomaOpacity = Math.max(0, (i - 0.25)) * 1.1;  // only kicks in past early
+  // Metamorphopsia distortion — peaks in mid-stages, lingers in late
+  const distortAmt = i < 0.65 ? (10 + i * 30) : (28 - (i - 0.65) * 20);
+  const distort = mkDiv('fx-vignette', {
+    backdropFilter: 'url(#amd-metamorphopsia)',
+    WebkitBackdropFilter: 'url(#amd-metamorphopsia)',
+    maskImage: `radial-gradient(circle at 50% 50%, black 0%, black ${size*0.9}%, transparent ${size*1.6}%)`,
+    WebkitMaskImage: `radial-gradient(circle at 50% 50%, black 0%, black ${size*0.9}%, transparent ${size*1.6}%)`
   });
-  c.appendChild(spot);
-  // Gentle blur in the center (via inset radial mask on a frosted div)
-  const blurAmt = (3 + i * 10);
+  c.appendChild(distort);
+  // Center blur grows with stage
+  const blurAmt = 2 + i * 10;
   const centerBlur = mkDiv('fx-vignette', {
     backdropFilter: `blur(${blurAmt}px)`,
     WebkitBackdropFilter: `blur(${blurAmt}px)`,
@@ -2323,6 +2428,13 @@ function mountAMD(c, i){
     WebkitMaskImage: `radial-gradient(circle at 50% 50%, black 0%, black ${size*0.5}%, transparent ${size*1.1}%)`
   });
   c.appendChild(centerBlur);
+  // Dense scotoma only in advanced stages
+  if (scotomaOpacity > 0.05) {
+    const spot = mkDiv('fx-vignette', {
+      background: `radial-gradient(circle at 50% 50%, rgba(22,18,14,${scotomaOpacity}) 0%, rgba(22,18,14,${scotomaOpacity * 0.85}) ${size*0.35}%, rgba(22,18,14,0) ${size*0.95}%)`
+    });
+    c.appendChild(spot);
+  }
 }
 
 function mountGlaucoma(c, i){
@@ -2393,23 +2505,39 @@ function mountCataract(c, i){
 }
 
 function mountRP(c, i){
-  // Very tight tunnel + desaturation + dimming
-  const inner = 36 - i * 30;
-  const outer = 50 - i * 25;
-  const v = mkDiv('fx-vignette', {
-    background: `radial-gradient(circle at 50% 50%, rgba(0,0,0,0) ${Math.max(inner,4)}%, rgba(0,0,0,${0.75 + i*0.22}) ${Math.max(outer,10)}%, rgba(0,0,0,${0.95 + i*0.05}) 100%)`
+  // RP progression modeled clinically:
+  //   early (i low)       → night blindness: heavy overall dimming + low contrast,
+  //                         but full visual field
+  //   intermediate (i mid)→ peripheral vision begins to narrow + low-light impairment
+  //   advanced (i high)   → tight central tunnel + near-total scotopic loss
+  // The early stage is the real teaching moment: RP shows up first as dim-light
+  // trouble, often years before any field constriction.
+
+  // Dimming + desaturation + reduced contrast, heavy across the whole visual field
+  const dimAmount = 0.35 + i * 0.4;        // 0.35 → 0.75
+  const saturation = 1 - i * 0.55;         // 1.0 → 0.45
+  const contrast  = 1 - i * 0.25;          // 1.0 → 0.75
+  const scotopic = mkDiv('fx-vignette', {
+    backdropFilter: `brightness(${1 - dimAmount}) saturate(${saturation}) contrast(${contrast})`,
+    WebkitBackdropFilter: `brightness(${1 - dimAmount}) saturate(${saturation}) contrast(${contrast})`
   });
-  c.appendChild(v);
-  const dim = mkDiv('fx-vignette', {
-    background: `rgba(0,0,0,${0.08 + i*0.25})`,
+  c.appendChild(scotopic);
+  // Subtle blue-shift that mimics mesopic (rod-only) vision
+  const blueShift = mkDiv('fx-vignette', {
+    background: `rgba(10,15,40,${0.1 + i * 0.12})`,
     mixBlendMode: 'multiply'
   });
-  c.appendChild(dim);
-  const desat = mkDiv('fx-vignette', {
-    backdropFilter: `saturate(${1 - i*0.65})`,
-    WebkitBackdropFilter: `saturate(${1 - i*0.65})`
-  });
-  c.appendChild(desat);
+  c.appendChild(blueShift);
+  // Tunnel vignette only emerges in mid-to-late stages
+  if (i > 0.35) {
+    const t = (i - 0.35) / 0.65;             // 0 → 1 as stage advances past early
+    const inner = 42 - t * 36;
+    const outer = 58 - t * 32;
+    const v = mkDiv('fx-vignette', {
+      background: `radial-gradient(circle at 50% 50%, rgba(0,0,0,0) ${Math.max(inner,4)}%, rgba(0,0,0,${0.55 + t*0.4}) ${Math.max(outer,10)}%, rgba(0,0,0,${0.92 + t*0.08}) 100%)`
+    });
+    c.appendChild(v);
+  }
 }
 
 function mountXLRS(c, i){
