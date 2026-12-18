@@ -199,10 +199,26 @@ img { display: block; max-width: 100%; }
 .section-head h2 { font-size: 22px; font-weight: 600; letter-spacing: -0.015em; }
 .section-head a { color: var(--accent-ink); font-size: 14px; font-weight: 500; text-decoration: none; }
 .disease-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+  padding: 0 40px;
+}
+.disease-section-header {
+  display: flex; flex-direction: column; gap: 4px;
+  margin: 0 0 2px;
+}
+.disease-section-header h3 {
+  font-size: 20px; font-weight: 600; letter-spacing: -0.015em;
+  color: var(--ink-1);
+}
+.disease-section-header p {
+  font-size: 13px; color: var(--ink-3); font-weight: 450;
+}
+.disease-section {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
   gap: 20px;
-  padding: 0 40px;
 }
 .disease-card {
   position: relative;
@@ -1004,10 +1020,15 @@ img { display: block; max-width: 100%; }
   .chips { padding: 0 0 18px 0; gap: 6px; }
   .chip { padding: 8px 12px; font-size: 13px; }
   .disease-grid {
-    grid-template-columns: 1fr;
-    gap: 14px;
+    gap: 22px;
     padding: 0;
   }
+  .disease-section {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+  .disease-section-header h3 { font-size: 18px; }
+  .disease-section-header p { font-size: 12px; }
   .disease-card { aspect-ratio: 5/4; }
   .disease-card .meta h3 { font-size: 20px; }
   .disease-card .meta p  { font-size: 13px; }
@@ -1224,14 +1245,15 @@ img { display: block; max-width: 100%; }
     </header>
     <div class="home-wrap">
       <h1 style="font-size: 44px; font-weight: 700; letter-spacing: -0.03em; margin-bottom: 8px;">Choose a condition</h1>
-      <p style="color: var(--ink-3); font-size: 17px; margin-bottom: 20px;">Ten eye conditions across refractive, retinal, and surface disease — each with adjustable stages and environments.</p>
+      <p style="color: var(--ink-3); font-size: 17px; margin-bottom: 20px;">Fifteen conditions across refractive, cornea, lens, retinal, optic-nerve, and inherited disease — each with adjustable stages and environments.</p>
       <div class="quick-row" id="quick-row"></div>
       <div class="chips" style="padding: 0 0 24px 0" id="disease-filters">
         <button class="chip is-active" data-filter="all">All</button>
         <button class="chip" data-filter="refractive">Refractive</button>
-        <button class="chip" data-filter="central">Central loss</button>
-        <button class="chip" data-filter="peripheral">Peripheral loss</button>
-        <button class="chip" data-filter="blur">Blur and glare</button>
+        <button class="chip" data-filter="cornea">Cornea</button>
+        <button class="chip" data-filter="lens">Lens</button>
+        <button class="chip" data-filter="retinal">Retinal</button>
+        <button class="chip" data-filter="nerve">Optic nerve</button>
         <button class="chip" data-filter="inherited">Inherited</button>
       </div>
       <div class="disease-grid" id="disease-grid"></div>
@@ -1541,9 +1563,20 @@ img { display: block; max-width: 100%; }
 // EDS Companion — interactive prototype
 // ===========================================================================
 
+// Diseases are grouped into clinical categories for the home-screen navigation.
+// Within each category, order follows clinical prevalence (most common first).
+const CATEGORIES = [
+  { id:'refractive', name:'Refractive errors', desc:'Blur that glasses, contacts, or surgery can correct' },
+  { id:'cornea',     name:'Cornea and tear film', desc:'Conditions of the front surface of the eye' },
+  { id:'lens',       name:'Lens', desc:'The focusing lens inside the eye' },
+  { id:'retinal',    name:'Retinal and vitreous disease', desc:'The light-sensing tissue at the back of the eye' },
+  { id:'nerve',      name:'Optic nerve', desc:'The cable that carries vision from eye to brain' },
+  { id:'inherited',  name:'Inherited and pediatric', desc:'Conditions present from birth or early childhood' }
+];
+
 const DISEASES = [
   { id:'amd', name:'Age-related macular degeneration', short:'AMD',
-    cat:['central'],
+    cat:['central'], category:'retinal',
     oneLiner:'Straight lines look wavy, central vision fades',
     subtypes:[
       { id:'dry', name:'Dry (atrophic)', hint:'Gradual atrophy — most common form' },
@@ -1556,7 +1589,7 @@ const DISEASES = [
     img:'https://images.unsplash.com/photo-1465146344425-f00d5f5c8f07?auto=format&fit=crop&w=1600&q=80' },
 
   { id:'glaucoma', name:'Glaucoma', short:'Glaucoma',
-    cat:['peripheral'],
+    cat:['peripheral'], category:'nerve',
     oneLiner:'Silent nerve damage, side-vision loss over years',
     subtypes:[
       { id:'poag', name:'Open-angle (most common)', hint:'Chronic, painless, slow' },
@@ -1569,7 +1602,7 @@ const DISEASES = [
     img:'https://images.unsplash.com/photo-1518791841217-8f162f1e1131?auto=format&fit=crop&w=1600&q=80' },
 
   { id:'dr', name:'Diabetic retinopathy', short:'DR',
-    cat:['central','blur'],
+    cat:['central','blur'], category:'retinal',
     oneLiner:'Diabetes damages the retinal blood vessels',
     subtypes:[
       { id:'npdr', name:'Non-proliferative (NPDR)', hint:'Dot-blot bleeds, often silent' },
@@ -1583,7 +1616,7 @@ const DISEASES = [
     img:'https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=1600&q=80' },
 
   { id:'cataract', name:'Cataract', short:'Cataract',
-    cat:['blur'],
+    cat:['blur'], category:'lens',
     oneLiner:'Cloudy lens — blur, glare, and faded colors',
     subtypes:[
       { id:'nuclear', name:'Nuclear sclerotic', hint:'Yellow tint, distance blur' },
@@ -1597,7 +1630,7 @@ const DISEASES = [
     img:'https://images.unsplash.com/photo-1511920170033-f8396924c348?auto=format&fit=crop&w=1600&q=80' },
 
   { id:'rp', name:'Retinitis pigmentosa', short:'RP',
-    cat:['peripheral','inherited'],
+    cat:['peripheral','inherited'], category:'retinal',
     oneLiner:'Night blindness first, then narrowing vision',
     desc:'An inherited condition in which the retina\'s rod photoreceptors — responsible for dim-light and peripheral vision — die off first. Night blindness usually starts in childhood or young adulthood. Peripheral vision narrows over years to decades. Central daytime vision is preserved until late in the disease. Progression rate varies widely between patients even within the same family.',
     treatment:'There is no cure, but gene therapy (voretigene for RPE65-linked RP) is approved and more therapies are in trials. Confirming the specific gene variant matters — ask about genetic testing. Low-vision rehabilitation, mobility training, and night-vision aids make a large quality-of-life difference.',
@@ -1606,7 +1639,7 @@ const DISEASES = [
     img:'https://images.unsplash.com/photo-1483728642387-6c3bdd6c93e5?auto=format&fit=crop&w=1600&q=80' },
 
   { id:'xlrs', name:'X-linked retinoschisis', short:'XLRS',
-    cat:['central','inherited'],
+    cat:['central','inherited'], category:'inherited',
     oneLiner:'Inherited central vision loss, usually in boys',
     desc:'An inherited condition — almost always affecting males — in which the layers of the retina split. The foveal center shows a characteristic cystic "spoke-wheel" pattern on exam. Central visual acuity is reduced, typically stable in childhood, with gradual decline through adulthood. Up to half of patients also have peripheral schisis that raises detachment risk.',
     treatment:'There is no proven treatment to reverse the central changes; gene therapy trials are active. Carbonic anhydrase inhibitor drops (dorzolamide) sometimes reduce the cystic changes. Peripheral schisis is monitored closely; surgery is sometimes needed for detachment or vitreous hemorrhage.',
@@ -1615,7 +1648,7 @@ const DISEASES = [
     img:'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=1600&q=80' },
 
   { id:'myopia', name:'Nearsightedness (myopia)', short:'Myopia',
-    cat:['refractive','blur'],
+    cat:['refractive','blur'], category:'refractive',
     oneLiner:'Distance is blurry, close-up is sharp',
     desc:'The eye is slightly too long or the cornea too steep, so light focuses in front of the retina. Distance vision is blurry; near vision is sharp without glasses. Onset is usually in childhood and progresses through the teens and twenties. High myopia is also a lifelong risk factor for retinal detachment, glaucoma, and myopic macular degeneration, so routine dilated exams matter.',
     treatment:'Glasses, contact lenses, and laser refractive surgery (LASIK, SMILE, PRK) all correct the blur. In growing children, atropine eye drops and orthokeratology (overnight-wear contacts) can slow progression — ask about myopia control if a child\'s prescription is increasing rapidly.',
@@ -1624,7 +1657,7 @@ const DISEASES = [
     img:'https://images.unsplash.com/photo-1449824913935-59a10b8d2000?auto=format&fit=crop&w=1600&q=80' },
 
   { id:'hyperopia', name:'Farsightedness (hyperopia)', short:'Hyperopia',
-    cat:['refractive','blur'],
+    cat:['refractive','blur'], category:'refractive',
     oneLiner:'Near work strains, often clear at distance',
     desc:'The eye is slightly too short or the cornea too flat. Young patients often compensate by focusing (accommodating), so vision seems normal but near work causes eyestrain, headaches, and fatigue. With age, the focusing power declines and both near and distance can blur. Children with uncorrected hyperopia can develop crossed eyes or amblyopia and need to be screened.',
     treatment:'Glasses (plus-power lenses) and contact lenses are the standard treatment. Refractive surgery works for mild to moderate cases.',
@@ -1633,22 +1666,72 @@ const DISEASES = [
     img:'https://images.unsplash.com/photo-1512820790803-83ca734da794?auto=format&fit=crop&w=1600&q=80' },
 
   { id:'presbyopia', name:'Presbyopia', short:'Presbyopia',
-    cat:['refractive','blur'],
+    cat:['refractive','blur'], category:'refractive',
     oneLiner:'Age-related loss of near focus — universal after ~45',
     desc:'The lens of the eye loses its elasticity with age, so it cannot change shape to focus on near objects. This is universal and begins to become noticeable around age 40–45. Distance vision is unchanged. Patients typically describe needing to hold menus, phones, and small print farther and farther away.',
     treatment:'Reading glasses are the simplest solution. Bifocals and progressive lenses handle both distance and near in one pair. Multifocal and monovision contact lenses are alternatives. Vuity (pilocarpine) drops provide a few hours of near focus temporarily. Presbyopia-correcting intraocular lenses are an option at the time of cataract surgery.',
     atHome:'Keep a pair of readers in each room where you read. Phone zoom and font-size settings reduce the need. Brighter task lighting makes a dramatic difference in readability.',
     whenToCall:'If you are under 40 and near vision is suddenly difficult, see your eye doctor — it is more likely to be hyperopia or another cause than classic presbyopia.',
-    img:'https://images.unsplash.com/photo-1544725676-c5f5dc3b1e9b?auto=format&fit=crop&w=1600&q=80' },
+    img:'https://images.unsplash.com/photo-1455390582262-044cdead277a?auto=format&fit=crop&w=1600&q=80' },
 
   { id:'dryeye', name:'Dry eye disease', short:'Dry eye',
-    cat:['blur'],
+    cat:['blur'], category:'cornea',
     oneLiner:'Burning, grittiness, and vision that comes and goes',
     desc:'The tear film that coats the front of the eye is unstable, either from reduced tear production (aqueous deficient) or — far more commonly — from blocked oil glands in the eyelids (evaporative dry eye). Vision is usually fine right after a blink and then blurs as the tear film breaks up, giving a characteristic flickering or intermittent blur. Screen use suppresses blink rate and makes it dramatically worse.',
     treatment:'Start with preservative-free artificial tears and warm compresses + lid hygiene twice a day. Prescription drops (cyclosporine, lifitegrast, perfluorohexyloctane) treat the underlying inflammation. In-office procedures (meibomian gland expression, intense pulsed light, radiofrequency) are offered for refractory cases. Punctal plugs block tear drainage.',
     atHome:'Apply a warm compress to closed eyelids for 10 minutes once or twice daily. Blink deliberately and often when using screens. A humidifier at the bedside helps. Omega-3 supplementation can make a difference over 6–12 weeks.',
     whenToCall:'Severe pain, sudden light sensitivity, or any visible white spot on the cornea needs same-day attention — that can be a corneal ulcer, which is dangerous.',
     img:'https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=1600&q=80' },
+
+  { id:'astigmatism', name:'Astigmatism', short:'Astigmatism',
+    cat:['refractive','blur'], category:'refractive',
+    oneLiner:'Blurry at all distances, lights streak',
+    desc:'The cornea — the front surface of the eye — is shaped more like a football than a basketball, curved more steeply in one direction than the other. Light focuses to several points instead of a single point, so vision is blurry or doubled at every distance. Patients frequently describe streaks and starbursts from point light sources, especially headlights and traffic lights at night. Mild astigmatism is extremely common and usually coexists with nearsightedness or farsightedness.',
+    treatment:'Astigmatism is corrected with toric (cylindrical) glasses, toric contact lenses, or refractive surgery (LASIK, PRK, SMILE). At the time of cataract surgery, a toric intraocular lens corrects the astigmatism and the cataract together. Correction is included in the same prescription as the underlying nearsightedness or farsightedness.',
+    atHome:'Keep an up-to-date prescription — astigmatism changes gradually and a stale prescription causes headaches and eye fatigue after reading or screen use. Good room lighting with reduced screen glare helps, especially at night.',
+    whenToCall:'Rapidly changing astigmatism, especially if the prescription is shifting every few months in a young adult, needs an evaluation — early keratoconus can present this way. Sudden astigmatism with pain, redness, or halos needs same-day attention.',
+    img:'https://images.unsplash.com/photo-1518895949257-7621c3c786d7?auto=format&fit=crop&w=1600&q=80' },
+
+  { id:'keratoconus', name:'Keratoconus', short:'Keratoconus',
+    cat:['cornea','blur'], category:'cornea',
+    oneLiner:'Cornea bulges into a cone — ghosting and glare',
+    desc:'The cornea progressively thins and bulges forward into a cone-like shape, usually beginning in the late teens or early twenties. The irregular corneal surface produces increasing astigmatism, ghosting of letters and lights, and heavy glare — often much worse at night. Progression typically slows by the mid-thirties to forties. Vigorous eye rubbing accelerates it significantly and is strongly associated with onset. Keratoconus is more common in patients with allergies, Down syndrome, and connective-tissue disorders.',
+    treatment:'Corneal crosslinking (CXL) — a brief in-office procedure using riboflavin drops and ultraviolet light — arrests progression and is most effective when done early. Vision is corrected with specialty contact lenses (scleral, hybrid, or rigid gas-permeable), which neutralize the irregular surface. Severe or scarred cases may ultimately need a corneal transplant (DALK or PKP).',
+    atHome:'Do not rub your eyes — this is the single most important behavior change. Treat underlying itch with allergy drops, cool compresses, and avoiding allergens. Polarized sunglasses and a wide-brimmed hat help with daytime glare.',
+    whenToCall:'Rapid vision change, frequent prescription changes, or new difficulty with contact lens fit warrants prompt evaluation — crosslinking is most effective in the earliest stages. Sudden severe pain, redness, and vision loss can signal acute corneal hydrops and needs same-day care.',
+    img:'https://images.unsplash.com/photo-1533450718592-29d45635f0a9?auto=format&fit=crop&w=1600&q=80' },
+
+  { id:'pvd', name:'Floaters & posterior vitreous detachment', short:'Floaters / PVD',
+    cat:['blur'], category:'retinal',
+    oneLiner:'Drifting spots, strings, and brief flashes',
+    desc:'The vitreous — the clear gel filling the back of the eye — shrinks and pulls away from the retina with age, most commonly in the fifties to sixties. The event produces new floaters (spots, strings, and cobwebs that drift across vision) and sometimes brief flashes of light at the edge of vision, especially in dim conditions. Most posterior vitreous detachments are benign, but about 10 to 15 percent tear the retina as they pull away. A tear is an urgent, same-day problem because it can progress to retinal detachment.',
+    treatment:'An uncomplicated PVD needs no treatment — floaters typically settle and become less noticeable over weeks to months as the brain learns to ignore them. If a retinal tear is found at the dilated exam, in-office laser seals it and prevents progression to detachment. Vitrectomy surgery is reserved for severely disabling persistent floaters that interfere with daily life.',
+    atHome:'Expect new floaters to drift less and become less bothersome over time. Bright white backgrounds (sky, computer screens) make them most visible and sometimes most distracting. Good lighting with warmer tones reduces their prominence.',
+    whenToCall:'A sudden shower of many new floaters, persistent or multiplying flashes of light, or a dark curtain or shadow in your vision needs same-day attention. These are signs of a retinal tear or detachment and are a true ophthalmic urgency.',
+    img:'https://images.unsplash.com/photo-1419242902214-272b3f66ee7a?auto=format&fit=crop&w=1600&q=80' },
+
+  { id:'cvd', name:'Color vision deficiency', short:'Color vision',
+    cat:['inherited'], category:'inherited',
+    oneLiner:'Reds and greens, or blues and yellows, blend together',
+    subtypes:[
+      { id:'deutan', name:'Deuteranopia (red-green)', hint:'Most common form — green-weak' },
+      { id:'protan', name:'Protanopia (red-weak)', hint:'Reds appear darker and duller' },
+      { id:'tritan', name:'Tritanopia (blue-yellow)', hint:'Rare — blues and yellows confuse' }
+    ],
+    desc:'Color vision deficiency is a mostly inherited, X-linked trait affecting about 8 percent of men and 0.5 percent of women. The most common form blurs the distinction between reds and greens (deuteranopia or protanopia); blue-yellow deficiency (tritanopia) is much rarer. Severity ranges from subtle (deuteranomaly, protanomaly) to complete absence of one color channel. True monochromacy — complete color blindness — is extremely rare. The condition is stable and does not affect visual acuity, depth perception, or eye health.',
+    treatment:'There is no cure for inherited color vision deficiency. Specialty tinted glasses (EnChroma and similar) enhance color contrast for some red-green deficiencies in good lighting but do not restore normal color vision. Smartphone apps can identify specific colors and distinguish difficult pairs for daily tasks.',
+    atHome:'Label medication bottles by shape and position rather than cap color. Learn traffic lights by top-bottom position, not red versus green. Apps such as Color Blind Pal and Seeing AI identify colors in real time. Teachers and family can be told to avoid red-green coding when possible.',
+    whenToCall:'A sudden change in color vision or new color washout in adulthood is not normal congenital color vision deficiency and needs evaluation — acquired color changes can be an early sign of optic nerve disease or medication toxicity. Stable, lifelong color vision deficiency is not an urgent concern.',
+    img:'https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=1600&q=80' },
+
+  { id:'amblyopia', name:'Amblyopia (lazy eye)', short:'Amblyopia',
+    cat:['inherited'], category:'inherited',
+    oneLiner:'One eye never learned to see clearly',
+    desc:'Amblyopia is a developmental condition in which one eye never learns to see clearly, even though the eye itself is structurally normal. It develops in childhood when the brain suppresses input from an eye that is misaligned (strabismus), has a much stronger prescription than the other (anisometropia), or is visually blocked (cataract, droopy eyelid). About 3 percent of children have some degree of amblyopia. Treatment is most effective before age 8 to 10 but newer evidence shows meaningful gains can still be made in older children and some adults.',
+    treatment:'The underlying cause is addressed first — glasses for refractive amblyopia, surgical repair for structural deprivation, alignment surgery for strabismus. The weaker eye is then strengthened by patching the stronger eye a few hours a day, or by blurring the stronger eye with atropine drops. Newer dichoptic digital-therapy apps are useful for older children and adults who have aged out of traditional patching.',
+    atHome:'Follow the patching schedule your doctor sets — patching works only when the child is doing focused visual tasks (reading, drawing, screen time), not passive activities. Consistency matters more than daily hours. Make it a routine, not a punishment, with rewards and sibling buy-in.',
+    whenToCall:'Any child who covers or closes one eye to see, whose eye turns or drifts, or who fails a school vision screening needs a pediatric ophthalmology evaluation promptly. Earlier treatment produces better lifelong vision — do not wait and see.',
+    img:'https://images.unsplash.com/photo-1503454537195-1dcabb73ffb9?auto=format&fit=crop&w=1600&q=80' },
 ];
 
 const ENVIRONMENTS = [
@@ -1740,6 +1823,31 @@ const NARRATIONS = {
     early: 'Vision is sharp right after a blink, then gradually blurs over a few seconds until the next blink clears it. Mild gritty, burning feeling.',
     moderate: 'Fluctuating blur all day, especially on screens. Lights feel brighter than usual. Reading becomes a chore.',
     advanced: 'Persistent burning and photophobia. Vision never fully clears. Protective treatment is needed to prevent corneal damage.'
+  },
+  astigmatism: {
+    early: 'Street signs and small print are a little soft — you squint, and it sharpens briefly. Point lights have a slight streak.',
+    moderate: 'Letters develop ghost copies, especially at a distance. Headlights fan out into horizontal streaks that persist even when you squint.',
+    advanced: 'Everything is doubled or tripled. Night driving is difficult — oncoming lights are long streaks you cannot see around. Glasses or toric contacts fix almost all of this immediately.'
+  },
+  keratoconus: {
+    early: 'Slightly blurrier than a new glasses prescription can correct. Lights have a faint halo or flare that is hard to describe.',
+    moderate: 'Multiple ghost images in several directions. Night driving is difficult. Prescriptions change every few months.',
+    advanced: 'Heavy multi-direction ghosting and strong glare — glasses no longer help much. Specialty scleral contact lenses restore remarkably good vision for most patients at this stage.'
+  },
+  pvd: {
+    early: 'A few new specks or thin strings drift across your vision, most noticeable against a bright background. The occasional brief flash in the corner of your eye in a dim room.',
+    moderate: 'A larger cobweb or ring shape moves with your eyes and keeps drifting into view. Flashes of light at the edge of vision are more frequent.',
+    advanced: 'A dense shower of floaters or a sudden dark curtain — this needs to be seen the same day. A retinal tear can become a detachment in hours to days.'
+  },
+  cvd: {
+    early: 'Most of the world looks normal, but certain red-green or blue-yellow pairs are hard to tell apart under fluorescent light.',
+    moderate: 'Reds and greens routinely blend together in daily life — ripe versus unripe fruit, traffic lights, color-coded charts.',
+    advanced: 'An entire color channel is missing. The world appears in shifted hues. Vision remains sharp — this does not blur the image, only its colors.'
+  },
+  amblyopia: {
+    early: 'With both eyes open, vision feels nearly normal but a little less crisp. The weaker eye alone is surprisingly blurry when the other is covered.',
+    moderate: 'Fine print, depth perception, and quick 3D judgments (catching a ball, parking) are noticeably harder.',
+    advanced: 'The weaker eye reads only large letters even with best correction. Patching and newer dichoptic therapy still help in older children and many adults.'
   }
 };
 
@@ -2051,8 +2159,7 @@ function updateOverflowToggles(){
 function renderDiseaseGrid(){
   const grid = el('disease-grid');
   grid.innerHTML = '';
-  const list = DISEASES.filter(d => state.filter === 'all' || d.cat.includes(state.filter));
-  list.forEach(d => {
+  const buildCard = (d) => {
     const card = document.createElement('div');
     card.className = 'disease-card';
     const faved = isFavorite(d.id);
@@ -2066,7 +2173,6 @@ function renderDiseaseGrid(){
       <div class="badge">${d.short}</div>
       <div class="meta"><h3>${d.name}</h3><p>${d.oneLiner}</p></div>
     `;
-    // Star click (don't propagate to card)
     const star = card.querySelector('.fav-btn');
     star.addEventListener('click', e => {
       e.stopPropagation();
@@ -2076,13 +2182,33 @@ function renderDiseaseGrid(){
     });
     card.addEventListener('click', () => {
       state.diseaseId = d.id;
-      state.subtypeId = null; // reset subtype so detail picks default
+      state.subtypeId = null;
       updateDetailScene();
       go('disease');
     });
-    grid.appendChild(card);
-    const fx = card.querySelector('.fx-preview');
-    applyFxTo(fx, d.id, 35, { preview:true });
+    return card;
+  };
+  // Group diseases by category and render section headers + per-category grids.
+  CATEGORIES.forEach(cat => {
+    if (state.filter !== 'all' && state.filter !== cat.id) return;
+    const inCat = DISEASES.filter(d => d.category === cat.id);
+    if (inCat.length === 0) return;
+    const header = document.createElement('div');
+    header.className = 'disease-section-header';
+    header.innerHTML = `<h3>${cat.name}</h3><p>${cat.desc}</p>`;
+    grid.appendChild(header);
+    const section = document.createElement('div');
+    section.className = 'disease-section';
+    inCat.forEach(d => {
+      const card = buildCard(d);
+      section.appendChild(card);
+    });
+    grid.appendChild(section);
+    // Apply preview FX after cards are in the DOM so dimensions resolve.
+    inCat.forEach(d => {
+      const fx = section.querySelector(`.fx-preview[data-disease="${d.id}"]`);
+      if (fx) applyFxTo(fx, d.id, 35, { preview:true });
+    });
   });
 }
 
@@ -2813,6 +2939,11 @@ function applyFxTo(container, diseaseId, intensity, opts = {}){
   else if (diseaseId === 'hyperopia') mountRefractive(container, i, ctx, 'hyperopia');
   else if (diseaseId === 'presbyopia') mountRefractive(container, i, ctx, 'presbyopia');
   else if (diseaseId === 'dryeye') mountDryEye(container, i, ctx);
+  else if (diseaseId === 'astigmatism') mountAstigmatism(container, i, ctx);
+  else if (diseaseId === 'keratoconus') mountKeratoconus(container, i, ctx);
+  else if (diseaseId === 'pvd') mountPVD(container, i, ctx);
+  else if (diseaseId === 'cvd') mountCVD(container, i, ctx);
+  else if (diseaseId === 'amblyopia') mountAmblyopia(container, i, ctx);
 }
 
 function mkDiv(cls, style){
@@ -3266,6 +3397,227 @@ function mountXLRS(c, i){
     mixBlendMode: 'multiply'
   });
   c.appendChild(wheel);
+}
+
+function mountAstigmatism(c, i){
+  // Clinical reality: light rays focus to two line foci instead of a point.
+  // Result: directional smear and ghosting of edges; point light sources
+  // starburst into horizontal/vertical streaks. We approximate by:
+  //  1) a mild uniform softening (the baseline blur)
+  //  2) an offset ghost layer that duplicates edges along the axis of the
+  //     patient's astigmatism — here, horizontal
+  //  3) linear streak overlays over bright regions of the scene
+  const baseBlur = 0.8 + i * 3.5;
+  c.appendChild(mkDiv('fx-vignette', {
+    backdropFilter: `blur(${baseBlur}px)`,
+    WebkitBackdropFilter: `blur(${baseBlur}px)`
+  }));
+  // Horizontal ghost — slight translate of a lightly-blurred backdrop copy
+  const ghostOffset = 1.5 + i * 7;
+  c.appendChild(mkDiv('fx-vignette', {
+    backdropFilter: `blur(${baseBlur * 0.6}px)`,
+    WebkitBackdropFilter: `blur(${baseBlur * 0.6}px)`,
+    transform: `translate(${ghostOffset}px, 0)`,
+    opacity: `${0.35 + i * 0.35}`,
+    mixBlendMode: 'screen'
+  }));
+  // A second ghost in the opposite direction for higher stages — the
+  // "triple vision" patients describe
+  if (i > 0.5) {
+    c.appendChild(mkDiv('fx-vignette', {
+      backdropFilter: `blur(${baseBlur * 0.6}px)`,
+      WebkitBackdropFilter: `blur(${baseBlur * 0.6}px)`,
+      transform: `translate(${-ghostOffset * 0.7}px, 0)`,
+      opacity: `${0.25 + (i - 0.5) * 0.4}`,
+      mixBlendMode: 'screen'
+    }));
+  }
+  // Point-light streaks — distributed across the upper half of the scene,
+  // where lights tend to be (ceilings, headlights, windows).
+  const streakCount = Math.floor(2 + i * 6);
+  for (let k = 0; k < streakCount; k++) {
+    const x = 12 + (k * 23) % 76;
+    const y = 10 + (k * 17) % 55;
+    const w = 180 + i * 180;
+    c.appendChild(mkDiv('fx-spot', {
+      left: x + '%', top: y + '%',
+      width: w + 'px', height: '10px',
+      marginLeft: (-w/2) + 'px',
+      background: `linear-gradient(90deg, transparent 0%, rgba(255,250,230,${0.22 + i*0.45}) 50%, transparent 100%)`,
+      mixBlendMode: 'screen',
+      filter: 'blur(3px)'
+    }));
+  }
+}
+
+function mountKeratoconus(c, i){
+  // Irregular corneal surface produces irregular astigmatism — multi-axis
+  // ghosting, heavier blur, dramatic glare at night. Much more severe and
+  // multidirectional than regular astigmatism.
+  const baseBlur = 1.5 + i * 6;
+  c.appendChild(mkDiv('fx-vignette', {
+    backdropFilter: `blur(${baseBlur}px)`,
+    WebkitBackdropFilter: `blur(${baseBlur}px)`
+  }));
+  // Three ghost layers, each at a different axis — this is what makes
+  // keratoconus visually distinct from regular astigmatism.
+  const axes = [
+    { dx:  2 + i * 6, dy:  0 },
+    { dx: -1 - i * 3, dy: -1 - i * 4 },
+    { dx:  1 + i * 2, dy:  1 + i * 5 },
+  ];
+  axes.forEach((a, idx) => {
+    c.appendChild(mkDiv('fx-vignette', {
+      backdropFilter: `blur(${baseBlur * 0.5}px)`,
+      WebkitBackdropFilter: `blur(${baseBlur * 0.5}px)`,
+      transform: `translate(${a.dx}px, ${a.dy}px)`,
+      opacity: `${0.25 + i * 0.3}`,
+      mixBlendMode: 'screen'
+    }));
+  });
+  // Multi-direction streaks for light sources — more intense and more axes
+  // than astigmatism
+  const streakCount = Math.floor(3 + i * 7);
+  const streakAngles = [0, 45, 90, 135];
+  for (let k = 0; k < streakCount; k++) {
+    const x = 15 + (k * 19) % 70;
+    const y = 12 + (k * 13) % 65;
+    const w = 160 + i * 160;
+    const angle = streakAngles[k % streakAngles.length];
+    c.appendChild(mkDiv('fx-spot', {
+      left: x + '%', top: y + '%',
+      width: w + 'px', height: '9px',
+      marginLeft: (-w/2) + 'px',
+      background: `linear-gradient(90deg, transparent 0%, rgba(255,248,225,${0.25 + i*0.4}) 50%, transparent 100%)`,
+      mixBlendMode: 'screen',
+      filter: 'blur(4px)',
+      transform: `rotate(${angle}deg)`
+    }));
+  }
+  // Central glare bloom at higher stages — the halo that envelops lights
+  if (i > 0.4) {
+    c.appendChild(mkDiv('fx-spot', {
+      left: '50%', top: '45%',
+      width: '440px', height: '440px',
+      marginLeft: '-220px', marginTop: '-220px',
+      background: `radial-gradient(circle, rgba(255,248,225,${0.25 + (i-0.4)*0.5}) 0%, transparent 65%)`,
+      mixBlendMode: 'screen'
+    }));
+  }
+}
+
+function mountPVD(c, i){
+  // Vitreous gel pulls away from the retina — floaters and occasional flashes.
+  // Baseline view is clear; the signature is drifting debris plus (at higher
+  // stages) brief, peripheral photopsias from vitreoretinal traction.
+  const floaterCount = Math.floor(4 + i * 8);
+  for (let k = 0; k < floaterCount; k++) {
+    const x = 10 + (k * 11) % 78;
+    const y = 15 + (k * 19) % 65;
+    const isString = k % 3 === 0;         // mix of strings and dots
+    const w = isString ? 22 + k * 3 : 6 + (k % 4) * 2;
+    const h = isString ? 5 : 6 + (k % 4) * 2;
+    c.appendChild(mkDiv('floater', {
+      left: x + '%', top: y + '%',
+      width: w + 'px', height: h + 'px',
+      animationDelay: (-k * 6) + 's',
+      animationDuration: (18 + k * 3) + 's',
+      opacity: `${0.35 + i * 0.45}`,
+      borderRadius: '50%',
+      background: `rgba(${26 + (k%3)*6}, ${22 + (k%3)*4}, ${18 + (k%3)*3}, ${0.45 + i*0.25})`
+    }));
+  }
+  // Flashes — only at moderate+ severity, implying traction on the retina
+  if (i > 0.4) {
+    const flash = mkDiv('fx-spot', {
+      left: '88%', top: '45%',
+      width: '240px', height: '240px',
+      marginLeft: '-120px', marginTop: '-120px',
+      background: `radial-gradient(circle, rgba(255,255,255,${0.55 + (i-0.4)*0.4}) 0%, transparent 70%)`,
+      mixBlendMode: 'screen',
+      animation: 'pvdFlash 7.5s ease-in-out infinite'
+    });
+    c.appendChild(flash);
+    let s = document.getElementById('pvd-style');
+    if (!s) {
+      s = document.createElement('style');
+      s.id = 'pvd-style';
+      s.textContent = '@keyframes pvdFlash { 0%, 86%, 100% { opacity: 0 } 89%, 91% { opacity: 1 } 94% { opacity: 0.3 } 96% { opacity: 0 } }';
+      document.head.appendChild(s);
+    }
+  }
+  // Severe (advanced) — suggestion of a vitreous hemorrhage shadow, the
+  // reason same-day care matters
+  if (i > 0.75) {
+    c.appendChild(mkDiv('fx-vignette', {
+      background: `radial-gradient(ellipse at 30% 70%, rgba(80,55,40,${(i-0.75)*1.6}) 0%, transparent 55%)`
+    }));
+  }
+}
+
+function mountCVD(c, i, opts = {}){
+  // Color vision deficiency — approximated via saturation reduction plus a
+  // channel-biased tint. True clinical simulation uses the Brettel/Vienot
+  // color-matrix transforms, but SVG filter support in backdrop-filter is
+  // inconsistent across mobile browsers; this approach is visually distinct
+  // and conveys the educational point.
+  const sub = opts.subtype || 'deutan';
+  const desat = 0.3 + i * 0.6;
+  c.appendChild(mkDiv('fx-vignette', {
+    backdropFilter: `saturate(${Math.max(0.15, 1 - desat)})`,
+    WebkitBackdropFilter: `saturate(${Math.max(0.15, 1 - desat)})`
+  }));
+  // Subtype-specific color cast — reflects how each deficiency perceives
+  // ambiguous colors (brownish/olive for red-green, bluish for blue-yellow).
+  const tints = {
+    deutan: `rgba(185, 160, 90, ${0.08 + i*0.18})`,
+    protan: `rgba(165, 140, 95, ${0.08 + i*0.18})`,
+    tritan: `rgba(95,  120, 170, ${0.08 + i*0.18})`
+  };
+  c.appendChild(mkDiv('fx-vignette', {
+    background: tints[sub] || tints.deutan,
+    mixBlendMode: 'multiply'
+  }));
+  // Further damp opposing channel at higher stages — approximates complete
+  // dichromacy at the end of the slider
+  if (i > 0.5) {
+    const channelDamp = {
+      deutan: `rgba(80, 180, 80, ${(i-0.5) * 0.25})`,
+      protan: `rgba(200, 60, 60, ${(i-0.5) * 0.25})`,
+      tritan: `rgba(80, 140, 220, ${(i-0.5) * 0.25})`
+    };
+    c.appendChild(mkDiv('fx-vignette', {
+      background: channelDamp[sub] || channelDamp.deutan,
+      mixBlendMode: 'difference',
+      opacity: '0.35'
+    }));
+  }
+}
+
+function mountAmblyopia(c, i){
+  // What the amblyopic eye alone perceives — reduced acuity + reduced
+  // contrast sensitivity, with preserved color and preserved peripheral
+  // detection. Patient does not see "half blurry" in daily life; this is
+  // the monocular (eye-patch) view used for teaching.
+  const blur = 1.5 + i * 5;
+  const contrast = Math.max(0.55, 1 - i * 0.4);
+  c.appendChild(mkDiv('fx-vignette', {
+    backdropFilter: `blur(${blur}px) contrast(${contrast})`,
+    WebkitBackdropFilter: `blur(${blur}px) contrast(${contrast})`
+  }));
+  // Slight desaturation — represents the muted quality of suppressed input
+  c.appendChild(mkDiv('fx-vignette', {
+    backdropFilter: `saturate(${Math.max(0.6, 1 - i * 0.35)})`,
+    WebkitBackdropFilter: `saturate(${Math.max(0.6, 1 - i * 0.35)})`
+  }));
+  // A faint central haze at higher stages — the "crowding" phenomenon,
+  // where letters become harder to pick apart than their individual size
+  // would predict
+  if (i > 0.5) {
+    c.appendChild(mkDiv('fx-vignette', {
+      background: `radial-gradient(circle at 50% 50%, rgba(140, 125, 110, ${(i-0.5) * 0.25}) 0%, transparent 60%)`
+    }));
+  }
 }
 
 // Expose for debugging
