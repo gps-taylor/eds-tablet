@@ -327,15 +327,30 @@ img { display: block; max-width: 100%; }
   padding: 0 40px;
 }
 .disease-section-header {
-  display: flex; flex-direction: column; gap: 4px;
+  display: flex; align-items: flex-start; gap: 14px;
   margin: 0 0 2px;
+}
+.disease-section-ico {
+  flex-shrink: 0;
+  width: 40px; height: 40px;
+  border-radius: 12px;
+  background: var(--bg-sunken);
+  color: var(--ink-2);
+  display: grid; place-items: center;
+  margin-top: 1px;
+}
+.disease-section-ico .cat-ico { width: 22px; height: 22px; }
+.disease-section-text {
+  display: flex; flex-direction: column; gap: 3px; min-width: 0;
 }
 .disease-section-header h3 {
   font-size: 20px; font-weight: 600; letter-spacing: -0.015em;
   color: var(--ink-1);
+  line-height: 1.15;
 }
 .disease-section-header p {
   font-size: 13px; color: var(--ink-3); font-weight: 450;
+  line-height: 1.35;
 }
 .disease-section {
   display: grid;
@@ -827,9 +842,15 @@ img { display: block; max-width: 100%; }
 /* === Environment picker === */
 #environment { background: var(--bg); overflow: hidden; }
 .env-wrap { position: absolute; inset: 92px 0 40px; display:flex; flex-direction: column; }
-.env-head { padding: 0 40px 24px; }
+.env-head { padding: 0 40px 24px; display:flex; flex-direction: column; gap: 6px; }
+.env-eyebrow {
+  font-size: 12px; font-weight: 600;
+  letter-spacing: 0.1em; text-transform: uppercase;
+  color: var(--ink-3);
+  margin-bottom: 4px;
+}
 .env-head h2 { font-size: 32px; font-weight: 700; letter-spacing: -0.025em; }
-.env-head p { color: var(--ink-3); margin-top: 6px; }
+.env-head p { color: var(--ink-3); font-size: 15px; line-height: 1.4; max-width: 56ch; }
 .env-scroll {
   flex: 1;
   overflow-x: auto; overflow-y: hidden;
@@ -1526,6 +1547,9 @@ img { display: block; max-width: 100%; }
     grid-template-columns: 1fr;
     gap: 14px;
   }
+  .disease-section-header { gap: 12px; }
+  .disease-section-ico { width: 36px; height: 36px; border-radius: 10px; }
+  .disease-section-ico .cat-ico { width: 20px; height: 20px; }
   .disease-section-header h3 { font-size: 18px; }
   .disease-section-header p { font-size: 12px; }
   .disease-card { aspect-ratio: 5/4; }
@@ -1930,8 +1954,9 @@ img { display: block; max-width: 100%; }
     </header>
     <div class="env-wrap">
       <div class="env-head">
-        <h2>Where will they look?</h2>
-        <p id="env-condition-tag">Age-related macular degeneration · Early</p>
+        <div class="env-eyebrow" id="env-condition-tag">Age-related macular degeneration · Early</div>
+        <h2>Pick a scene</h2>
+        <p>Your camera for your actual surroundings, or one of eleven everyday places.</p>
       </div>
       <div class="env-scroll" id="env-scroll"></div>
     </div>
@@ -2184,14 +2209,30 @@ img { display: block; max-width: 100%; }
 
 // Diseases are grouped into clinical categories for the home-screen navigation.
 // Within each category, order follows clinical prevalence (most common first).
+// The `icon` key picks a simple SVG anatomy glyph that the section header
+// renders — helps visual learners (and students) anchor each anatomy group.
 const CATEGORIES = [
-  { id:'refractive', name:'Refractive errors', desc:'Blur that glasses, contacts, or surgery can correct' },
-  { id:'cornea',     name:'Cornea and tear film', desc:'Conditions of the front surface of the eye' },
-  { id:'lens',       name:'Lens', desc:'The focusing lens inside the eye' },
-  { id:'retinal',    name:'Retinal and vitreous disease', desc:'The light-sensing tissue at the back of the eye' },
-  { id:'nerve',      name:'Optic nerve', desc:'The cable that carries vision from eye to brain' },
-  { id:'inherited',  name:'Inherited and pediatric', desc:'Conditions present from birth or early childhood' }
+  { id:'refractive', name:'Refractive errors', desc:'Blur that glasses, contacts, or surgery can correct', icon:'glasses' },
+  { id:'cornea',     name:'Cornea and tear film', desc:'Conditions of the front surface of the eye',      icon:'drop' },
+  { id:'lens',       name:'Lens', desc:'The focusing lens inside the eye',                                 icon:'lens' },
+  { id:'retinal',    name:'Retinal and vitreous disease', desc:'The light-sensing tissue at the back of the eye', icon:'retina' },
+  { id:'nerve',      name:'Optic nerve', desc:'The cable that carries vision from eye to brain',           icon:'nerve' },
+  { id:'inherited',  name:'Inherited and pediatric', desc:'Conditions present from birth or early childhood', icon:'dna' }
 ];
+
+// Simple anatomy glyphs for each category. Not medically precise — they're
+// mnemonic shapes a non-technical viewer can read at a glance.
+function categoryIconSvg(name){
+  const paths = {
+    glasses: '<circle cx="7" cy="14" r="4"/><circle cx="17" cy="14" r="4"/><path d="M11 14h2"/><path d="M4 11l2-4h3M20 11l-2-4h-3"/>',
+    drop:    '<path d="M12 3c3 5 6 8 6 12a6 6 0 0 1-12 0c0-4 3-7 6-12z"/>',
+    lens:    '<ellipse cx="12" cy="12" rx="9" ry="5.5"/><circle cx="12" cy="12" r="2.5"/>',
+    retina:  '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/>',
+    nerve:   '<circle cx="12" cy="8" r="4"/><path d="M12 12v8M9 20h6"/>',
+    dna:     '<path d="M7 3c5 4 5 10 10 14M17 3c-5 4-5 10-10 14M7 7h10M7 17h10"/>',
+  };
+  return `<svg class="cat-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths[name] || ''}</svg>`;
+}
 
 const DISEASES = [
   { id:'amd', name:'Age-related macular degeneration', short:'AMD',
@@ -2949,7 +2990,13 @@ function renderDiseaseGrid(){
     if (inCat.length === 0) return;
     const header = document.createElement('div');
     header.className = 'disease-section-header';
-    header.innerHTML = `<h3>${cat.name}</h3><p>${cat.desc}</p>`;
+    header.innerHTML = `
+      <div class="disease-section-ico">${categoryIconSvg(cat.icon)}</div>
+      <div class="disease-section-text">
+        <h3>${cat.name}</h3>
+        <p>${cat.desc}</p>
+      </div>
+    `;
     grid.appendChild(header);
     const section = document.createElement('div');
     section.className = 'disease-section';
