@@ -178,7 +178,11 @@ img { display: block; max-width: 100%; }
 .chip.is-active { background: var(--ink); color: var(--bg); border-color: var(--ink); }
 
 /* === Home grid === */
-#home { overflow-y: auto; -webkit-overflow-scrolling: touch; padding-top: 0; padding-bottom: 120px; background: var(--bg); }
+/* touch-action: pan-y makes iOS Safari claim vertical scroll ownership
+   immediately on any touch inside the container — including empty gaps
+   between child elements. Without it, Safari can't resolve the gesture
+   intent fast enough and the swipe gets dropped. */
+#home { overflow-y: auto; -webkit-overflow-scrolling: touch; touch-action: pan-y; padding-top: 0; padding-bottom: 120px; background: var(--bg); overscroll-behavior: contain; }
 .home-wrap { padding: 92px 40px 40px; }
 .section-head { display:flex; align-items: baseline; justify-content: space-between; margin: 8px 0 20px; padding: 0 40px; }
 .section-head h2 { font-size: 22px; font-weight: 600; letter-spacing: -0.015em; }
@@ -345,6 +349,8 @@ img { display: block; max-width: 100%; }
   flex: 1;
   overflow-x: auto; overflow-y: hidden;
   -webkit-overflow-scrolling: touch;
+  touch-action: pan-x;
+  overscroll-behavior: contain;
   scroll-snap-type: x mandatory;
   display: flex; gap: 18px;
   padding: 10px 40px 40px;
@@ -646,6 +652,9 @@ img { display: block; max-width: 100%; }
 .panel {
   background: var(--bg);
   overflow-y: auto;
+  touch-action: pan-y;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
   padding: 92px 40px 120px;
 }
 .panel h1 { font-size: 34px; font-weight: 700; letter-spacing: -0.025em; margin-bottom: 24px; }
@@ -811,6 +820,7 @@ img { display: block; max-width: 100%; }
     grid-template-rows: 44vh auto;
     gap: 16px;
     overflow-y: auto;
+    touch-action: pan-y;
     overscroll-behavior: contain;
     -webkit-overflow-scrolling: touch;
     padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 140px);
