@@ -827,8 +827,11 @@ img { display: block; max-width: 100%; }
 /* Helpers */
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
 
-/* Make environment image panning smooth */
-#live-scene { transition: transform 60ms linear; }
+/* Pan uses a RAF-driven smoothed transform in JS — no CSS transition.
+   A transition here would animate FROM the last transform TO every new
+   transform written, producing the stair-step/jump effect that any
+   continuous sensor input (deviceorientation, pointermove) causes. */
+#live-scene.is-pannable { will-change: transform; backface-visibility: hidden; }
 
 /* ============================================================
    Portrait phones & narrow tablets. Everything above this point
@@ -2042,48 +2045,99 @@ function setupChromeAutoHide(){
 }
 
 // ---------- Panning (device motion + drag) ----------
+// Architecture: inputs (orientation sensor, pointer drag) write to a target
+// position. A requestAnimationFrame loop interpolates the rendered position
+// toward the target at a constant 60fps using exponential smoothing. The
+// transform is written as translate3d for GPU compositing, and there is no
+// CSS transition — sensor samples arrive at 60–100Hz and would otherwise
+// each kick off a new animation, producing the stair-step choppy motion.
 function setupPan(){
   const scene = () => el('live-scene');
-  let x = 0, y = 0, dragging = false, startX = 0, startY = 0, baseX = 0, baseY = 0;
-  const apply = () => {
-    const max = 150;
-    const cx = Math.max(-max, Math.min(max, x));
-    const cy = Math.max(-max, Math.min(max, y));
-    scene().style.transform = `translate(${cx}px, ${cy}px)`;
+
+  let targetX = 0, targetY = 0;
+  let currentX = 0, currentY = 0;
+  let dragging = false, startX = 0, startY = 0, baseX = 0, baseY = 0;
+  let zeroGamma = null, zeroBeta = null;
+
+  const MAX_OFFSET = 180;         // px, matches the 30% overscan on .is-pannable
+  const SMOOTHING  = 0.22;        // lerp factor per frame (higher = snappier)
+  const GAIN_X     = 5;           // degrees of tilt → px of pan
+  const GAIN_Y     = 4;
+  const DEAD_ZONE  = 1.0;         // degrees — absorb hand tremor near zero
+  const EPS        = 0.05;        // stop rendering when within this many px
+
+  const clamp = (v, lim) => v < -lim ? -lim : v > lim ? lim : v;
+  const dz = (v) => Math.abs(v) < DEAD_ZONE ? 0 : v - Math.sign(v) * DEAD_ZONE;
+
+  let running = false;
+  const step = () => {
+    const dx = targetX - currentX;
+    const dy = targetY - currentY;
+    if (Math.abs(dx) < EPS && Math.abs(dy) < EPS && !dragging) {
+      currentX = targetX; currentY = targetY;
+      const node = scene();
+      if (node) node.style.transform = `translate3d(${currentX.toFixed(2)}px, ${currentY.toFixed(2)}px, 0)`;
+      running = false;
+      return;
+    }
+    currentX += dx * SMOOTHING;
+    currentY += dy * SMOOTHING;
+    const node = scene();
+    if (node) node.style.transform = `translate3d(${currentX.toFixed(2)}px, ${currentY.toFixed(2)}px, 0)`;
+    requestAnimationFrame(step);
   };
-  // Drag
-  const target = () => scene();
+  const kick = () => {
+    if (running) return;
+    running = true;
+    requestAnimationFrame(step);
+  };
+
+  // Pointer drag — target follows the cursor; smoothing applied in step()
+  const isChromeHit = (t) => t && t.closest && t.closest('.glass, .compare-btn, .live-back, .thumb, .glass-btn, .live-handle, .overflow-menu, .cam-overlay, .live-pill, .live-hint');
   document.addEventListener('pointerdown', e => {
     if (state.screen !== 'live') return;
-    if (!scene().classList.contains('is-pannable')) return;
-    if (el('overflow-menu').contains(e.target)) return;
-    if (el('live-chrome').querySelectorAll('.glass, .glass-btn, .compare-btn, .thumb, .live-back').forEach) {
-      const inChrome = e.target.closest('.glass, .compare-btn, .live-back, .thumb, .glass-btn');
-      if (inChrome) return;
-    }
-    dragging = true; startX = e.clientX; startY = e.clientY; baseX = x; baseY = y;
+    const node = scene();
+    if (!node?.classList.contains('is-pannable')) return;
+    if (isChromeHit(e.target)) return;
+    dragging = true;
+    startX = e.clientX; startY = e.clientY;
+    baseX = targetX; baseY = targetY;
   });
   document.addEventListener('pointermove', e => {
     if (!dragging) return;
-    x = baseX + (e.clientX - startX);
-    y = baseY + (e.clientY - startY);
-    apply();
-  });
+    targetX = clamp(baseX + (e.clientX - startX), MAX_OFFSET);
+    targetY = clamp(baseY + (e.clientY - startY), MAX_OFFSET);
+    kick();
+  }, { passive: true });
   document.addEventListener('pointerup', () => dragging = false);
   document.addEventListener('pointercancel', () => dragging = false);
 
-  // Device orientation
+  // Device orientation — zero on first sample, apply dead-zone + gain
   function onOrient(ev){
     if (state.screen !== 'live') return;
-    if (!scene().classList.contains('is-pannable')) return;
-    const gamma = ev.gamma || 0; // left/right
-    const beta = ev.beta || 0;  // front/back
-    x = -gamma * 4;
-    y = (beta - 45) * 2;
-    apply();
+    const node = scene();
+    if (!node?.classList.contains('is-pannable')) return;
+    const gamma = ev.gamma, beta = ev.beta;
+    if (gamma == null || beta == null) return;
+    if (zeroGamma === null) { zeroGamma = gamma; zeroBeta = beta; return; }
+    const dG = dz(gamma - zeroGamma);
+    const dB = dz(beta - zeroBeta);
+    targetX = clamp(-dG * GAIN_X, MAX_OFFSET);
+    targetY = clamp( dB * GAIN_Y, MAX_OFFSET);
+    kick();
   }
+
+  // Reset zero + recenter when entering the live view
+  document.body.addEventListener('screen-change', e => {
+    if (e.detail === 'live') {
+      zeroGamma = null; zeroBeta = null;
+      targetX = 0; targetY = 0;
+      kick();
+    }
+  });
+
   if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
-    // iOS: ask on first live entry
+    // iOS: ask on first entry to the live view
     document.body.addEventListener('screen-change', async e => {
       if (e.detail === 'live' && !window.__orientAsked) {
         window.__orientAsked = true;
