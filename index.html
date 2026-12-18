@@ -50,15 +50,23 @@
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #000000;
-    --bg-elev: #141414;
-    --bg-sunken: #1c1c1e;
-    --ink: #f5f5f7;
-    --ink-2: #d1d1d6;
-    --ink-3: #9d9da3;       /* was #8e8e93 — ~7:1 against pure black (AAA) */
-    --ink-4: #80808a;       /* was #636366 — ~4.6:1 AA for body text */
-    --line: rgba(255,255,255,0.12);
-    --line-strong: rgba(255,255,255,0.22);
+    /* Not pure black. The app simulates eye disease; many of the people
+       using it will have astigmatism, cataracts, or other refractive
+       errors — and pure white text on pure black causes halation that
+       makes letter edges appear to glow for exactly that audience. We
+       land on a soft near-black (#121214) and a slightly-off-white text
+       (#eaeaec, ~92% white) that reads calm at night without bleeding.
+       The elevation surfaces step upward so shadows and card edges still
+       communicate hierarchy, which pure-black backgrounds destroy. */
+    --bg: #121214;
+    --bg-elev: #1d1d20;
+    --bg-sunken: #17171a;
+    --ink: #eaeaec;
+    --ink-2: #c7c7cc;
+    --ink-3: #9d9da3;       /* ~7:1 against the near-black base — AAA */
+    --ink-4: #80808a;       /* ~4.8:1 AA body */
+    --line: rgba(255,255,255,0.10);
+    --line-strong: rgba(255,255,255,0.20);
     --accent: #2DD4BF;
     --accent-ink: #5EEAD4;
     --accent-wash: rgba(45,212,191,0.1);
@@ -1564,7 +1572,7 @@ body.mode-student #story-blocks { display: none !important; }
 
 /* Calibration screen */
 #calibration { background: #fafaf9; display: grid; place-items: center; }
-@media (prefers-color-scheme: dark) { #calibration { background: #0a0a0a; } }
+@media (prefers-color-scheme: dark) { #calibration { background: #121214; } }
 .cal-stage { position: absolute; inset: 0; }
 .cal-dot {
   position: absolute;
