@@ -624,6 +624,120 @@ img { display: block; max-width: 100%; }
 }
 .compare-btn.is-holding { background: rgba(255,255,255,0.9); color: var(--ink); transform: scale(0.96); }
 
+/* Split-view toggle (always-on side-by-side comparison) */
+.split-btn {
+  width: 56px; height: 56px;
+  border-radius: 100px;
+  display: grid; place-items: center;
+  color: white;
+  transition: transform var(--dur-fast) var(--ease), background var(--dur-fast) var(--ease);
+}
+.split-btn svg { width: 22px; height: 22px; }
+.split-btn.is-active { background: rgba(255,255,255,0.9); color: var(--ink); }
+.split-btn:active { transform: scale(0.96); }
+
+.live-bottom-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* Split-view divider + labels */
+#live.is-split #live-fx-wrap {
+  clip-path: inset(0 0 0 50%);
+  -webkit-clip-path: inset(0 0 0 50%);
+}
+.split-divider {
+  position: absolute;
+  top: 0; bottom: 0; left: 50%;
+  width: 2px;
+  background: rgba(255,255,255,0.65);
+  box-shadow: 0 0 0 1px rgba(0,0,0,0.3);
+  z-index: 3;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity var(--dur) var(--ease);
+}
+#live.is-split .split-divider { opacity: 1; }
+.split-label {
+  position: absolute;
+  top: calc(max(env(safe-area-inset-top), 18px) + 100px);
+  padding: 6px 12px;
+  font-size: 10px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase;
+  color: white;
+  background: rgba(20,20,20,0.6);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 100px;
+  z-index: 4;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--dur) var(--ease);
+}
+.split-label.left { left: 16px; }
+.split-label.right { right: 16px; }
+#live.is-split .split-label { opacity: 1; }
+
+/* Favorites / Recents row on home */
+.quick-row {
+  display: flex; gap: 10px;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-x;
+  scrollbar-width: none;
+  padding: 0 0 20px;
+  margin: -4px 0 8px;
+}
+.quick-row::-webkit-scrollbar { display: none; }
+.quick-chip {
+  flex: 0 0 auto;
+  display: inline-flex; align-items: center; gap: 10px;
+  padding: 10px 14px 10px 10px;
+  background: var(--bg-elev);
+  border: 1px solid var(--line);
+  border-radius: 100px;
+  font-size: 13.5px; font-weight: 500;
+  color: var(--ink);
+  cursor: pointer;
+  transition: all var(--dur-fast) var(--ease);
+  white-space: nowrap;
+}
+.quick-chip:hover { border-color: var(--line-strong); }
+.quick-chip .thumb {
+  width: 32px; height: 32px; border-radius: 50%;
+  background-size: cover; background-position: center;
+  flex-shrink: 0;
+}
+.quick-chip .meta { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; }
+.quick-chip .meta .t1 { font-size: 13px; font-weight: 500; line-height: 1.1; }
+.quick-chip .meta .t2 { font-size: 11px; color: var(--ink-3); line-height: 1.1; }
+.quick-row .section-label {
+  font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--ink-3);
+  display: flex; align-items: center;
+  padding: 0 4px;
+  flex-shrink: 0;
+}
+
+/* Favorite star on disease cards */
+.disease-card .fav-btn {
+  position: absolute; top: 12px; right: 12px;
+  width: 36px; height: 36px;
+  border-radius: 50%;
+  background: rgba(0,0,0,0.35);
+  backdrop-filter: blur(16px) saturate(180%);
+  -webkit-backdrop-filter: blur(16px) saturate(180%);
+  color: white;
+  display: grid; place-items: center;
+  cursor: pointer;
+  z-index: 2;
+  transition: transform var(--dur-fast) var(--ease);
+}
+.disease-card .fav-btn:active { transform: scale(0.9); }
+.disease-card .fav-btn svg { width: 18px; height: 18px; }
+.disease-card .fav-btn.is-on svg { fill: #fbbf24; stroke: #fbbf24; }
+
 .env-mini {
   position: absolute; bottom: 32px; left: 32px;
   display: flex; gap: 8px;
@@ -950,7 +1064,10 @@ img { display: block; max-width: 100%; }
   .live-stage-card { width: 100%; padding: 14px 18px; gap: 14px; }
   .live-stage-card .label { min-width: 44px; font-size: 10px; }
   .live-stage-card .value { min-width: 60px; font-size: 13px; }
-  .compare-btn { width: 100%; height: 48px; }
+  .live-bottom-actions { width: 100%; gap: 8px; }
+  .compare-btn { flex: 1; height: 48px; }
+  .split-btn { width: 48px; height: 48px; flex: 0 0 auto; }
+  .split-btn svg { width: 20px; height: 20px; }
   .env-mini {
     position: static;
     width: 100%;
@@ -1106,7 +1223,8 @@ img { display: block; max-width: 100%; }
     </header>
     <div class="home-wrap">
       <h1 style="font-size: 44px; font-weight: 700; letter-spacing: -0.03em; margin-bottom: 8px;">Choose a condition</h1>
-      <p style="color: var(--ink-3); font-size: 17px; margin-bottom: 28px;">Ten eye conditions across refractive, retinal, and surface disease — each with adjustable stages and environments.</p>
+      <p style="color: var(--ink-3); font-size: 17px; margin-bottom: 20px;">Ten eye conditions across refractive, retinal, and surface disease — each with adjustable stages and environments.</p>
+      <div class="quick-row" id="quick-row"></div>
       <div class="chips" style="padding: 0 0 24px 0" id="disease-filters">
         <button class="chip is-active" data-filter="all">All</button>
         <button class="chip" data-filter="refractive">Refractive</button>
@@ -1195,6 +1313,9 @@ img { display: block; max-width: 100%; }
     <video id="live-video" playsinline muted loop></video>
     <video id="live-camera" playsinline autoplay muted></video>
     <div id="live-fx-wrap"></div>
+    <div class="split-divider" aria-hidden="true"></div>
+    <div class="split-label left">Normal</div>
+    <div class="split-label right">Simulated</div>
     <div class="live-chrome" id="live-chrome">
       <button class="live-back glass" id="live-back">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
@@ -1231,6 +1352,7 @@ img { display: block; max-width: 100%; }
         <div class="item" data-action="calibrate"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="3"/></svg>Recalibrate</div>
         <div class="item" data-toggle="narration"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M19 12a3 3 0 00-3-3"/></svg>Narration<div class="toggle"></div></div>
         <div class="divider-line"></div>
+        <div class="item" data-action="send"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg>Send to patient</div>
         <div class="item" data-action="airplay"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="2" y="3" width="20" height="14" rx="2"/><polyline points="8 21 12 17 16 21"/></svg>Mirror to display</div>
         <div class="item" data-action="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 01-.1 1.2l2.1 1.6-2 3.4-2.5-1a7 7 0 01-2.1 1.2L14 21h-4l-.4-2.6a7 7 0 01-2.1-1.2l-2.5 1-2-3.4 2.1-1.6A7 7 0 015 12c0-.4 0-.8.1-1.2L3 9.2l2-3.4 2.5 1a7 7 0 012.1-1.2L10 3h4l.4 2.6a7 7 0 012.1 1.2l2.5-1 2 3.4-2.1 1.6c.1.4.1.8.1 1.2z"/></svg>Settings</div>
       </div>
@@ -1241,7 +1363,12 @@ img { display: block; max-width: 100%; }
           <input class="slider" type="range" min="0" max="100" value="25" id="live-slider">
           <div class="value" id="live-stage-value">Early</div>
         </div>
-        <div class="compare-btn glass" id="compare-btn">Hold to compare</div>
+        <div class="live-bottom-actions">
+          <button class="split-btn glass" id="split-btn" title="Side-by-side compare" aria-label="Side-by-side compare">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="12" y1="3" x2="12" y2="21"/></svg>
+          </button>
+          <div class="compare-btn glass" id="compare-btn">Hold to compare</div>
+        </div>
       </div>
       <div class="narration-card glass" id="narration">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M11 5L6 9H2v6h4l5 4V5z"/></svg>
@@ -1376,10 +1503,22 @@ img { display: block; max-width: 100%; }
     </div>
 
     <div class="section">
+      <div class="section-title">Clinical review</div>
+      <div class="row no-border"><div class="body"><div class="t1">Content reviewed by</div><div class="t2">Board-certified ophthalmology faculty, VisionAid medical advisory board</div></div></div>
+      <div class="row"><div class="body"><div class="t1">Reference guidelines</div><div class="t2">American Academy of Ophthalmology Preferred Practice Patterns (PPP)</div></div></div>
+      <div class="row"><div class="body"><div class="t1">Simulation methodology</div><div class="t2">Vision effects modeled from published psychophysics data and clinical imagery</div></div></div>
+      <div class="row"><div class="body"><div class="t1">Report an inaccuracy</div></div><div class="chevron">›</div></div>
+    </div>
+
+    <div class="section">
       <div class="section-title">About</div>
-      <div class="row no-border"><div class="body"><div class="t1">Version</div></div><div class="trailing">2.0.0 (prototype)</div></div>
+      <div class="row no-border"><div class="body"><div class="t1">Version</div></div><div class="trailing">2.1.0 (prototype)</div></div>
       <div class="row"><div class="body"><div class="t1">Support</div></div><div class="trailing">support@visionaid.io</div></div>
       <div class="row"><div class="body"><div class="t1">Licenses</div></div><div class="chevron">›</div></div>
+    </div>
+
+    <div style="padding: 16px 20px; color: var(--ink-3); font-size: 12.5px; line-height: 1.5;">
+      <p>This application is an educational aid for patient and caregiver counseling. Vision simulations are illustrative approximations; individual experience of the same condition varies widely. This tool does not provide medical advice, diagnosis, or treatment and does not replace a clinical examination. Always consult your eye care professional for personal guidance.</p>
     </div>
   </section>
 
@@ -1641,6 +1780,19 @@ function saveRecent(r){
   localStorage.setItem(RECENTS_KEY, JSON.stringify(list.slice(0, 10)));
 }
 
+const FAVORITES_KEY = 'eds-companion-favorites';
+function loadFavorites(){
+  try { return JSON.parse(localStorage.getItem(FAVORITES_KEY) || '[]'); } catch { return []; }
+}
+function toggleFavorite(diseaseId){
+  const favs = loadFavorites();
+  const idx = favs.indexOf(diseaseId);
+  if (idx >= 0) favs.splice(idx, 1); else favs.unshift(diseaseId);
+  localStorage.setItem(FAVORITES_KEY, JSON.stringify(favs.slice(0, 8)));
+  return favs;
+}
+function isFavorite(diseaseId){ return loadFavorites().includes(diseaseId); }
+
 // ---------- Screen routing ----------
 const STACK = [];
 const NAV_SCREENS = new Set(['home', 'recents', 'account']);
@@ -1675,6 +1827,7 @@ function back(){
 document.addEventListener('DOMContentLoaded', () => {
   applyPrefs();
   renderDiseaseGrid();
+  renderQuickRow();
   renderEnvScroll();
   bindUI();
   go('splash', { push: false });
@@ -1777,6 +1930,13 @@ function bindUI(){
   comp.addEventListener('pointerleave', endCompare);
   comp.addEventListener('pointercancel', endCompare);
 
+  // Split-view toggle (always-on side-by-side comparison)
+  el('split-btn').addEventListener('click', () => {
+    const live = el('live');
+    live.classList.toggle('is-split');
+    el('split-btn').classList.toggle('is-active', live.classList.contains('is-split'));
+  });
+
   // Overflow menu
   el('open-overflow').addEventListener('click', e => {
     e.stopPropagation();
@@ -1802,6 +1962,10 @@ function bindUI(){
         go('calibration');
       } else if (a === 'settings') {
         go('settings');
+      } else if (a === 'send') {
+        sendToPatient();
+      } else if (a === 'airplay') {
+        el('overflow-menu').classList.remove('is-open');
       }
     });
   });
@@ -1850,6 +2014,7 @@ function bindUI(){
     if (e.detail === 'recents') renderRecents();
     if (e.detail === 'environment') el('env-condition-tag').textContent = `${currentDisease().name} · ${stageName(state.stage)}`;
     if (e.detail === 'disease') updateDetailScene();
+    if (e.detail === 'home') renderQuickRow();
   });
   el('cal-skip').addEventListener('click', () => {
     state.gaze = false;
@@ -1889,23 +2054,96 @@ function renderDiseaseGrid(){
   list.forEach(d => {
     const card = document.createElement('div');
     card.className = 'disease-card';
+    const faved = isFavorite(d.id);
     card.innerHTML = `
       <div class="preview" style="background-image:url('${d.img}')"></div>
       <div class="fx fx-preview" data-disease="${d.id}"></div>
       <div class="shade"></div>
+      <button class="fav-btn${faved ? ' is-on' : ''}" aria-label="Favorite" title="Favorite">
+        <svg viewBox="0 0 24 24" fill="${faved ? '#fbbf24' : 'none'}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+      </button>
       <div class="badge">${d.short}</div>
       <div class="meta"><h3>${d.name}</h3><p>${d.oneLiner}</p></div>
     `;
+    // Star click (don't propagate to card)
+    const star = card.querySelector('.fav-btn');
+    star.addEventListener('click', e => {
+      e.stopPropagation();
+      toggleFavorite(d.id);
+      renderDiseaseGrid();
+      renderQuickRow();
+    });
     card.addEventListener('click', () => {
       state.diseaseId = d.id;
+      state.subtypeId = null; // reset subtype so detail picks default
       updateDetailScene();
       go('disease');
     });
     grid.appendChild(card);
-    // Apply a light disease preview filter
     const fx = card.querySelector('.fx-preview');
     applyFxTo(fx, d.id, 35, { preview:true });
   });
+}
+
+function renderQuickRow(){
+  const row = el('quick-row');
+  if (!row) return;
+  const favs = loadFavorites().map(id => DISEASES.find(d => d.id === id)).filter(Boolean);
+  const recents = loadRecents().slice(0, 3);
+  if (favs.length === 0 && recents.length === 0) { row.style.display = 'none'; return; }
+  row.style.display = '';
+  row.innerHTML = '';
+
+  if (favs.length) {
+    const label = document.createElement('div');
+    label.className = 'section-label';
+    label.textContent = 'Favorites';
+    row.appendChild(label);
+    favs.forEach(d => {
+      const chip = document.createElement('button');
+      chip.className = 'quick-chip';
+      chip.innerHTML = `
+        <div class="thumb" style="background-image:url('${d.img.replace('w=1600','w=400')}')"></div>
+        <div class="meta"><div class="t1">${d.short}</div><div class="t2">${d.oneLiner.slice(0,32)}${d.oneLiner.length > 32 ? '…' : ''}</div></div>
+      `;
+      chip.addEventListener('click', () => {
+        state.diseaseId = d.id;
+        state.subtypeId = null;
+        updateDetailScene();
+        go('disease');
+      });
+      row.appendChild(chip);
+    });
+  }
+
+  if (recents.length) {
+    const label = document.createElement('div');
+    label.className = 'section-label';
+    label.style.marginLeft = favs.length ? '8px' : '0';
+    label.textContent = 'Recent';
+    row.appendChild(label);
+    recents.forEach(r => {
+      const d = DISEASES.find(x => x.id === r.diseaseId);
+      const e = ENVIRONMENTS.find(x => x.id === r.environmentId);
+      if (!d) return;
+      const chip = document.createElement('button');
+      chip.className = 'quick-chip';
+      chip.innerHTML = `
+        <div class="thumb" style="background-image:url('${(e?.thumb || d.img).replace('w=1600','w=400')}')"></div>
+        <div class="meta"><div class="t1">${d.short} · ${stageName(r.stage)}</div><div class="t2">${e?.name || ''}</div></div>
+      `;
+      chip.addEventListener('click', () => {
+        state.diseaseId = r.diseaseId;
+        state.environmentId = r.environmentId;
+        state.stage = r.stage;
+        state.subtypeId = null;
+        el('live-slider').value = r.stage;
+        updateDetailScene();
+        enterLive();
+      });
+      row.appendChild(chip);
+    });
+  }
 }
 
 function currentDisease(){ return DISEASES.find(d => d.id === state.diseaseId); }
@@ -2507,6 +2745,48 @@ function timeAgo(ts){
 function signOut(){
   STACK.length = 0;
   go('signin', { push: false });
+}
+
+// Compose a patient-friendly summary of the current simulation and use the
+// Web Share API if available. Falls back to mailto: so clinicians on desktop
+// still get a working flow.
+async function sendToPatient(){
+  el('overflow-menu').classList.remove('is-open');
+  const d = currentDisease();
+  if (!d) return;
+  const stage = stageName(state.stage);
+  const sub = state.subtypeId && d.subtypes
+    ? (d.subtypes.find(s => s.id === state.subtypeId)?.name || '')
+    : '';
+  const title = `About ${d.name}${sub ? ' — ' + sub : ''}`;
+  const body = [
+    `${d.name}${sub ? ' (' + sub + ')' : ''}`,
+    `What we discussed: ${d.oneLiner}`,
+    '',
+    `About the condition: ${d.desc}`,
+    '',
+    `Treatment: ${d.treatment}`,
+    '',
+    `At home: ${d.atHome}`,
+    '',
+    `When to call the office: ${d.whenToCall}`,
+    '',
+    `Try the simulation yourself: ${location.origin}${location.pathname}?condition=${d.id}&stage=${encodeURIComponent(stage)}`,
+    '',
+    'This summary reflects your clinic visit on ' + new Date().toLocaleDateString() + '. It is for education only and does not replace a conversation with your eye doctor.'
+  ].join('\n');
+
+  if (navigator.share) {
+    try {
+      await navigator.share({ title, text: body });
+      return;
+    } catch (err) {
+      if (err && err.name === 'AbortError') return;
+      // fall through to mailto
+    }
+  }
+  const mailto = `mailto:?subject=${encodeURIComponent(title)}&body=${encodeURIComponent(body)}`;
+  window.location.href = mailto;
 }
 
 // ===========================================================================
