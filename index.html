@@ -839,8 +839,17 @@ img { display: block; max-width: 100%; }
   background-size: cover;
   background-position: center;
   background-color: #000;
-  will-change: transform;
   backface-visibility: hidden;
+}
+/* Match the 160% oversize that #live-scene uses when pannable, so the
+   duplicate crops to the same frame as the underlying scene. Without
+   this the two are at different zooms and the clean copy doesn't line
+   up — the far left of the split view would show the blurred FX
+   leaking through. */
+#split-clean-scene.is-pannable {
+  width: 160%; height: 160%;
+  inset: -30% -30% auto auto;
+  will-change: transform;
 }
 #split-clean-camera {
   position: absolute; inset: 0;
@@ -2670,6 +2679,7 @@ function setLiveEnvironment(envId){
     scene.style.backgroundImage = `url('${e.img}')`;
     if (cleanScene) cleanScene.style.backgroundImage = `url('${e.img}')`;
     scene.classList.remove('is-pannable');
+    if (cleanScene) cleanScene.classList.remove('is-pannable');
     scene.style.transform = 'none';
     if (cleanScene) cleanScene.style.transform = 'none';
     video.classList.remove('is-active');
@@ -2685,8 +2695,10 @@ function setLiveEnvironment(envId){
     if (cleanScene) cleanScene.style.backgroundImage = `url('${e.img}')`;
     if (e.kind === 'video') {
       scene.classList.add('is-pannable');
+      if (cleanScene) cleanScene.classList.add('is-pannable');
     } else {
       scene.classList.add('is-pannable');
+      if (cleanScene) cleanScene.classList.add('is-pannable');
     }
   }
   const d = currentDisease();
