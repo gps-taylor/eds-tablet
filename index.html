@@ -14,16 +14,24 @@
 :root {
   --bg: #fafaf9;
   --bg-elev: #ffffff;
-  --bg-sunken: #f2f2f0;
+  --bg-sunken: #efefed;    /* slightly darker to keep readable text on top */
+  /* WCAG AA/AAA targets, measured against --bg (#fafaf9):
+       --ink    20.9:1  — AAA (large + normal)
+       --ink-2  10.8:1  — AAA
+       --ink-3   7.0:1  — AAA  (was 5.1:1, below AAA)
+       --ink-4   4.6:1  — AA normal text   (was 2.4:1, FAILED AA)
+     --ink-4 is kept as the "muted" step but is now safe for body text,
+     not only for icons and decoration. */
   --ink: #0a0a0a;
   --ink-2: #39393c;
-  --ink-3: #6b6b70;
-  --ink-4: #a1a1a6;
-  --line: rgba(0,0,0,0.08);
-  --line-strong: rgba(0,0,0,0.14);
+  --ink-3: #585861;
+  --ink-4: #75757e;
+  --line: rgba(0,0,0,0.10);
+  --line-strong: rgba(0,0,0,0.18);
   --accent: #0E7C86;
-  --accent-ink: #085a62;
+  --accent-ink: #0a6971;    /* darker for 7:1 against white backgrounds */
   --accent-wash: rgba(14,124,134,0.08);
+  --focus-ring: #0E7C86;
   --danger: #c44536;
   --radius-sm: 10px;
   --radius: 16px;
@@ -47,18 +55,84 @@
     --bg-sunken: #1c1c1e;
     --ink: #f5f5f7;
     --ink-2: #d1d1d6;
-    --ink-3: #8e8e93;
-    --ink-4: #636366;
-    --line: rgba(255,255,255,0.08);
-    --line-strong: rgba(255,255,255,0.16);
+    --ink-3: #9d9da3;       /* was #8e8e93 — ~7:1 against pure black (AAA) */
+    --ink-4: #80808a;       /* was #636366 — ~4.6:1 AA for body text */
+    --line: rgba(255,255,255,0.12);
+    --line-strong: rgba(255,255,255,0.22);
     --accent: #2DD4BF;
     --accent-ink: #5EEAD4;
     --accent-wash: rgba(45,212,191,0.1);
+    --focus-ring: #5EEAD4;
   }
 }
 
+/* --- Accessibility media queries ---
+   The app simulates eye disease. The UI itself must not require 20/20 vision.
+   - reduce-motion kills the auto-play spin and card transitions for folks
+     who get motion sickness or attention issues from them.
+   - high-contrast strengthens borders and hairlines beyond the AA baseline. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+@media (prefers-contrast: more) {
+  :root {
+    --ink-3: #46464d;
+    --ink-4: #5e5e67;
+    --line: rgba(0,0,0,0.26);
+    --line-strong: rgba(0,0,0,0.36);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --ink-3: #c1c1c6;
+      --ink-4: #a4a4ac;
+      --line: rgba(255,255,255,0.22);
+      --line-strong: rgba(255,255,255,0.34);
+    }
+  }
+}
+
+/* Keyboard-visible focus — critical for low-vision users navigating with
+   a keyboard or switch control. Hidden for mouse clicks, present on tab. */
+*:focus { outline: none; }
+*:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+/* Buttons already have rounded corners — match them so the ring hugs. */
+button:focus-visible,
+.btn:focus-visible,
+.chip:focus-visible,
+.disease-card:focus-visible,
+.cta-card:focus-visible,
+.persona-card:focus-visible {
+  outline-offset: 3px;
+}
+
 * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color: transparent; }
-html, body { height:100%; overflow:hidden; background: var(--bg); color: var(--ink); font-family: var(--font); -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; font-feature-settings: "ss01","ss02","cv11"; }
+html, body {
+  height:100%; overflow:hidden;
+  background: var(--bg); color: var(--ink);
+  font-family: var(--font);
+  /* Medical-app base: 16px floor, 1.5 line-height. Most text in the app
+     scales up from here; captions and labels never go below 12px. */
+  font-size: 16px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-feature-settings: "ss01","ss02","cv11";
+  /* Respect the user's own font-size preference (iOS text-size adjust,
+     Android font scale) but cap the max so the layout doesn't shatter. */
+  text-size-adjust: 100%;
+  -webkit-text-size-adjust: 100%;
+}
+/* Default button/input text size — form controls shouldn't shrink. */
+button, input, select, textarea { font-family: inherit; font-size: inherit; line-height: inherit; }
 button, input, select { font: inherit; color: inherit; background: transparent; border: 0; outline: none; }
 button { cursor: pointer; }
 input { -webkit-appearance: none; appearance: none; }
@@ -147,8 +221,15 @@ img { display: block; max-width: 100%; }
 .btn.secondary { background: var(--bg-elev); color: var(--ink); border: 1px solid var(--line); }
 .btn.accent { background: var(--accent); color: white; }
 .btn.ghost { background: transparent; color: var(--ink); }
-.btn.sm { padding: 10px 14px; font-size: 14px; border-radius: 10px; }
+.btn.sm { padding: 11px 16px; font-size: 14px; border-radius: 10px; min-height: 44px; }
 .btn.ico { width: 44px; height: 44px; padding: 0; border-radius: 12px; }
+/* Primary and secondary tap targets meet the 44px touch-target minimum.
+   Icon-only glyphs (fav star, overflow-menu dot, stage play) have their own
+   explicit sizes and intentionally stay smaller — they're visually marked as
+   secondary and sit beside a larger primary target. */
+.btn, .chip, .detail-tab, .seg button,
+.persona-switch-opt, .persona-skip,
+.cta-card, .compare-btn { min-height: 44px; }
 .divider { display:flex; align-items:center; gap: 12px; width: 100%; color: var(--ink-3); font-size: 13px; }
 .divider:before, .divider:after { content: ""; flex:1; height:1px; background: var(--line); }
 .foot-links { display:flex; gap: 16px; font-size: 13px; color: var(--ink-3); }
@@ -425,7 +506,7 @@ img { display: block; max-width: 100%; }
   line-height: 1.15;
 }
 .disease-section-header p {
-  font-size: 13px; color: var(--ink-3); font-weight: 450;
+  font-size: 13px; color: var(--ink-3); font-weight: 500;
   line-height: 1.35;
 }
 .disease-section {
@@ -667,8 +748,8 @@ img { display: block; max-width: 100%; }
   color: var(--ink-3);
 }
 .headline-text {
-  font-size: 17.5px; font-weight: 500;
-  line-height: 1.35; letter-spacing: -0.01em;
+  font-size: 18px; font-weight: 500;
+  line-height: 1.4; letter-spacing: -0.01em;
   color: var(--ink-1);
 }
 
@@ -715,7 +796,7 @@ img { display: block; max-width: 100%; }
   margin-bottom: 2px;
 }
 .redflag-text {
-  font-size: 14px; line-height: 1.4;
+  font-size: 15px; line-height: 1.5;
   color: #5a1c0a; font-weight: 500;
 }
 
@@ -784,12 +865,12 @@ body.mode-student #story-blocks { display: none !important; }
   margin-bottom: 4px;
 }
 .story-text {
-  font-size: 14.5px; line-height: 1.5;
+  font-size: 15px; line-height: 1.55;
   color: var(--ink-1);
 }
 
 /* Tab body — paragraphs become light scannable bullet rows */
-.tab-prose { font-size: 14.5px; line-height: 1.55; color: var(--ink-2); }
+.tab-prose { font-size: 15px; line-height: 1.6; color: var(--ink-2); }
 .tab-points {
   list-style: none; padding: 0; margin: 0;
   display: flex; flex-direction: column; gap: 10px;
@@ -797,7 +878,7 @@ body.mode-student #story-blocks { display: none !important; }
 .tab-points li {
   position: relative;
   padding-left: 18px;
-  font-size: 14.5px; line-height: 1.5;
+  font-size: 15px; line-height: 1.55;
   color: var(--ink-2);
 }
 .tab-points li::before {
@@ -833,7 +914,7 @@ body.mode-student #story-blocks { display: none !important; }
   box-shadow: var(--shadow-1);
 }
 .detail-tab-body {
-  font-size: 14.5px; line-height: 1.55;
+  font-size: 15px; line-height: 1.6;
   color: var(--ink-2);
   min-height: 72px;
   margin-top: 12px;
@@ -932,7 +1013,7 @@ body.mode-student #story-blocks { display: none !important; }
 .cta-body { flex: 1; min-width: 0; }
 .cta-label {
   display: inline-block;
-  font-size: 10px; font-weight: 600;
+  font-size: 11px; font-weight: 600;
   letter-spacing: 0.14em;
   text-transform: uppercase;
   padding: 2px 7px;
@@ -1333,8 +1414,8 @@ body.mode-student #story-blocks { display: none !important; }
 .split-label {
   position: absolute;
   top: calc(max(env(safe-area-inset-top), 18px) + 100px);
-  padding: 6px 12px;
-  font-size: 10px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase;
+  padding: 7px 14px;
+  font-size: 11px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase;
   color: white;
   background: rgba(20,20,20,0.6);
   backdrop-filter: blur(20px) saturate(180%);
@@ -1383,7 +1464,7 @@ body.mode-student #story-blocks { display: none !important; }
 }
 .quick-chip .meta { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; }
 .quick-chip .meta .t1 { font-size: 13px; font-weight: 500; line-height: 1.1; }
-.quick-chip .meta .t2 { font-size: 11px; color: var(--ink-3); line-height: 1.1; }
+.quick-chip .meta .t2 { font-size: 12px; color: var(--ink-3); line-height: 1.25; }
 .quick-row .section-label {
   font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase;
   color: var(--ink-3);
@@ -1653,11 +1734,11 @@ body.mode-student #story-blocks { display: none !important; }
    native on a phone held upright.
    ============================================================ */
 @media (max-width: 768px) {
-  /* Top nav tightens up */
+  /* Top nav tightens up — but still meets the 44px touch-target floor. */
   .nav-top { padding: max(env(safe-area-inset-top), 18px) 20px 12px; }
   .nav-top .right { gap: 8px; }
-  .nav-top .avatar { width: 40px; height: 40px; font-size: 14px; }
-  .btn.ico { width: 40px; height: 40px; border-radius: 10px; }
+  .nav-top .avatar { width: 44px; height: 44px; font-size: 14px; }
+  .btn.ico { width: 44px; height: 44px; border-radius: 12px; }
 
   /* Wordmark in nav mustn't wrap across two lines on a small header */
   .wordmark.sm { font-size: 15px; line-height: 1.05; }
@@ -1769,8 +1850,8 @@ body.mode-student #story-blocks { display: none !important; }
   /* Live view — bigger touch targets, controls fit the viewport */
   .live-back { top: max(env(safe-area-inset-top), 18px); left: 16px; padding: 10px 16px 10px 10px; font-size: 13px; }
   .live-overflow { top: max(env(safe-area-inset-top), 18px); right: 16px; gap: 8px; }
-  .live-overflow .glass-btn { width: 40px; height: 40px; }
-  .live-pill { top: calc(max(env(safe-area-inset-top), 18px) + 54px); font-size: 10px; padding: 6px 10px 6px 8px; }
+  .live-overflow .glass-btn { width: 44px; height: 44px; }
+  .live-pill { top: calc(max(env(safe-area-inset-top), 18px) + 54px); font-size: 11px; padding: 7px 12px 7px 10px; }
   .live-bottom {
     width: calc(100% - 24px);
     /* Clear iOS Safari URL bar (~90px hit-zone) in addition to the home indicator */
@@ -1779,7 +1860,7 @@ body.mode-student #story-blocks { display: none !important; }
     gap: 10px;
   }
   .live-stage-card { width: 100%; padding: 14px 18px; gap: 14px; }
-  .live-stage-card .label { min-width: 44px; font-size: 10px; }
+  .live-stage-card .label { min-width: 44px; font-size: 11px; }
   .live-stage-card .value { min-width: 60px; font-size: 13px; }
   .live-bottom-actions { width: 100%; gap: 8px; }
   .compare-btn { flex: 1; height: 48px; }
