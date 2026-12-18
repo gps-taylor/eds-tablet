@@ -376,12 +376,104 @@ img { display: block; max-width: 100%; }
   overflow-y: auto;
   gap: 22px;
 }
-.detail-head { display: flex; flex-direction: column; gap: 10px; }
-.detail-panel h1 { font-size: 40px; font-weight: 700; letter-spacing: -0.025em; line-height: 1.05; }
+.detail-head { display: flex; flex-direction: column; gap: 6px; }
+.detail-panel h1 { font-size: 38px; font-weight: 700; letter-spacing: -0.025em; line-height: 1.05; }
 .detail-panel .sub { color: var(--ink-3); font-size: 13px; text-transform: uppercase; letter-spacing: 0.1em; font-weight: 600; }
 .detail-panel .desc { color: var(--ink-2); font-size: 16px; line-height: 1.55; max-width: 48ch; margin-top: 4px; }
 .subtype-block { display: flex; flex-direction: column; gap: 10px; }
 .subtype-hint { font-size: 12.5px; color: var(--ink-3); line-height: 1.45; }
+
+/* === Scannable content for anxious readers ===
+   Three visual building blocks that sit above the tabs so the critical
+   info is readable at a glance: a plain-English headline, pill-tagged
+   facts, and a red-flag safety callout. */
+.headline-card {
+  display: flex; flex-direction: column; gap: 4px;
+  padding: 14px 18px;
+  background: var(--bg-sunken);
+  border-radius: 14px;
+  border-left: 3px solid var(--ink);
+}
+.headline-label {
+  font-size: 10.5px; font-weight: 600;
+  letter-spacing: 0.12em; text-transform: uppercase;
+  color: var(--ink-3);
+}
+.headline-text {
+  font-size: 17.5px; font-weight: 500;
+  line-height: 1.35; letter-spacing: -0.01em;
+  color: var(--ink-1);
+}
+
+.fact-pills {
+  display: flex; flex-wrap: wrap; gap: 6px;
+}
+.fact-pill {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 6px 12px 6px 10px;
+  background: var(--bg-elev);
+  border: 1px solid var(--line);
+  border-radius: 100px;
+  font-size: 12.5px; font-weight: 500;
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+.fact-pill::before {
+  content: '';
+  width: 6px; height: 6px;
+  background: var(--accent-ink, #e07a3c);
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.redflag-card {
+  display: flex; gap: 12px;
+  padding: 14px 16px;
+  background: linear-gradient(135deg, #fdf4ee 0%, #fbe7dc 100%);
+  border: 1px solid #f1c9b4;
+  border-radius: 14px;
+}
+.redflag-icon {
+  width: 22px; height: 22px;
+  color: #c54a1e;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+.redflag-icon svg { width: 100%; height: 100%; }
+.redflag-body { flex: 1; min-width: 0; }
+.redflag-label {
+  font-size: 10.5px; font-weight: 600;
+  letter-spacing: 0.12em; text-transform: uppercase;
+  color: #c54a1e;
+  margin-bottom: 2px;
+}
+.redflag-text {
+  font-size: 14px; line-height: 1.4;
+  color: #5a1c0a; font-weight: 500;
+}
+
+/* Tab body — paragraphs become light scannable bullet rows */
+.tab-prose { font-size: 14.5px; line-height: 1.55; color: var(--ink-2); }
+.tab-points {
+  list-style: none; padding: 0; margin: 0;
+  display: flex; flex-direction: column; gap: 10px;
+}
+.tab-points li {
+  position: relative;
+  padding-left: 18px;
+  font-size: 14.5px; line-height: 1.5;
+  color: var(--ink-2);
+}
+.tab-points li::before {
+  content: '';
+  position: absolute;
+  left: 2px; top: 10px;
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: var(--ink-3);
+}
+.tab-points.warn li::before { background: #c54a1e; }
+.tab-points.warn li { color: var(--ink-2); }
 .detail-tabs {
   display: flex; gap: 4px;
   margin-top: 4px;
@@ -1256,11 +1348,16 @@ img { display: block; max-width: 100%; }
   }
   .stage-seg-overlay button { padding: 7px 8px; font-size: 12.5px; }
   .stage-value-overlay { font-size: 12.5px; min-width: 38px; }
-  .detail-panel { padding: 0; overflow-y: visible; gap: 18px; }
+  .detail-panel { padding: 0; overflow-y: visible; gap: 16px; }
   .detail-panel .sub { font-size: 12px; }
   .detail-panel h1 { font-size: 26px; letter-spacing: -0.02em; }
   .detail-panel .desc { font-size: 15px; max-width: none; }
   .detail-panel .label { font-size: 12px; }
+  .headline-card { padding: 12px 14px; border-radius: 12px; }
+  .headline-text { font-size: 16px; }
+  .fact-pill { font-size: 12px; padding: 5px 11px 5px 9px; }
+  .redflag-card { padding: 12px 14px; gap: 10px; border-radius: 12px; }
+  .redflag-text { font-size: 13.5px; }
   .seg button { padding: 10px 8px; font-size: 13px; }
   .detail-actions { gap: 10px; }
   .cta-card { padding: 13px 14px; gap: 12px; border-radius: 14px; }
@@ -1498,7 +1595,30 @@ img { display: block; max-width: 100%; }
         <div class="detail-head">
           <div class="sub" id="detail-sub">Central vision loss</div>
           <h1 id="detail-title">Age-related macular degeneration</h1>
-          <p class="desc" id="detail-desc">A gradual loss of central vision from damage to the macula. Peripheral vision is preserved; reading, faces, and fine detail become harder.</p>
+        </div>
+
+        <!-- Plain-English headline: the ONE thing to understand -->
+        <div class="headline-card">
+          <div class="headline-label">In one line</div>
+          <div class="headline-text" id="detail-headline">A gradual loss of central vision from damage to the macula.</div>
+        </div>
+
+        <!-- Quick facts — scannable pills -->
+        <div class="fact-pills" id="detail-facts"></div>
+
+        <!-- Red-flag warning card: the ONE critical safety message -->
+        <div class="redflag-card" id="detail-redflag">
+          <div class="redflag-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+              <line x1="12" y1="9" x2="12" y2="13"/>
+              <line x1="12" y1="17" x2="12.01" y2="17"/>
+            </svg>
+          </div>
+          <div class="redflag-body">
+            <div class="redflag-label">Call your doctor if</div>
+            <div class="redflag-text" id="detail-redflag-text">…</div>
+          </div>
         </div>
 
         <div id="subtype-block" class="subtype-block" style="display:none">
@@ -1817,6 +1937,9 @@ const DISEASES = [
   { id:'amd', name:'Age-related macular degeneration', short:'AMD',
     cat:['central'], category:'retinal',
     oneLiner:'Straight lines look wavy, central vision fades',
+    headline:'Your central sharp-vision spot ages. Side vision stays fine.',
+    facts:['Leading cause of central vision loss', 'Mostly 60+', 'No cure — but treatable'],
+    redFlag:'Straight lines suddenly looking wavy, or a new dark spot in the center — call the office today.',
     subtypes:[
       { id:'dry', name:'Dry (atrophic)', hint:'Gradual atrophy — most common form' },
       { id:'wet', name:'Wet (neovascular)', hint:'Sudden leak or bleed — urgent' }
@@ -1830,6 +1953,9 @@ const DISEASES = [
   { id:'glaucoma', name:'Glaucoma', short:'Glaucoma',
     cat:['peripheral'], category:'nerve',
     oneLiner:'Silent nerve damage, side-vision loss over years',
+    headline:'Eye pressure slowly damages the nerve. You feel nothing until it is advanced.',
+    facts:['Silent — no early symptoms', '2nd leading cause of blindness', 'Daily drops stop damage'],
+    redFlag:'Severe eye pain with halos, headache, or nausea — go to the ER right away (angle-closure attack).',
     subtypes:[
       { id:'poag', name:'Open-angle (most common)', hint:'Chronic, painless, slow' },
       { id:'pacg', name:'Angle-closure', hint:'Can be acute and painful' }
@@ -1843,6 +1969,9 @@ const DISEASES = [
   { id:'dr', name:'Diabetic retinopathy', short:'DR',
     cat:['central','blur'], category:'retinal',
     oneLiner:'Diabetes damages the retinal blood vessels',
+    headline:'Years of high blood sugar quietly damage the retina\'s tiny blood vessels.',
+    facts:['Diabetes-linked', 'Progression can be stopped', 'Often silent until late'],
+    redFlag:'A sudden shower of floaters or a dark curtain across your vision — same-day urgent care.',
     subtypes:[
       { id:'npdr', name:'Non-proliferative (NPDR)', hint:'Dot-blot bleeds, often silent' },
       { id:'pdr',  name:'Proliferative (PDR)', hint:'Vitreous bleed, floaters, urgent' },
@@ -1857,6 +1986,9 @@ const DISEASES = [
   { id:'cataract', name:'Cataract', short:'Cataract',
     cat:['blur'], category:'lens',
     oneLiner:'Cloudy lens — blur, glare, and faded colors',
+    headline:'Your focusing lens gradually clouds. Nights get glary; colors go flat.',
+    facts:['Nearly universal with age', 'Fully treatable with surgery', 'Outpatient, quick recovery'],
+    redFlag:'Sudden eye pain, severe light sensitivity, or rapid vision loss — needs an exam this week.',
     subtypes:[
       { id:'nuclear', name:'Nuclear sclerotic', hint:'Yellow tint, distance blur' },
       { id:'cortical', name:'Cortical', hint:'Spoke opacities, night glare' },
@@ -1871,6 +2003,9 @@ const DISEASES = [
   { id:'rp', name:'Retinitis pigmentosa', short:'RP',
     cat:['peripheral','inherited'], category:'retinal',
     oneLiner:'Night blindness first, then narrowing vision',
+    headline:'Rod cells die off from the edge in. Dim light and peripheral vision go first.',
+    facts:['Inherited', 'Night vision first', 'Gene therapies emerging'],
+    redFlag:'New flashes of light or a shower of floaters — detachment risk is higher; call today.',
     desc:'An inherited condition in which the retina\'s rod photoreceptors — responsible for dim-light and peripheral vision — die off first. Night blindness usually starts in childhood or young adulthood. Peripheral vision narrows over years to decades. Central daytime vision is preserved until late in the disease. Progression rate varies widely between patients even within the same family.',
     treatment:'There is no cure, but gene therapy (voretigene for RPE65-linked RP) is approved and more therapies are in trials. Confirming the specific gene variant matters — ask about genetic testing. Low-vision rehabilitation, mobility training, and night-vision aids make a large quality-of-life difference.',
     atHome:'Leave a nightlight in hallways, bathrooms, and stairwells. Learn routes in daylight before using them at night. Sunglasses in bright conditions reduce bleaching that worsens the transition back to dim light. Consider a cane well before you feel you need one — training is easier early.',
@@ -1880,6 +2015,9 @@ const DISEASES = [
   { id:'xlrs', name:'X-linked retinoschisis', short:'XLRS',
     cat:['central','inherited'], category:'inherited',
     oneLiner:'Inherited central vision loss, usually in boys',
+    headline:'The retina\'s layers split. Central vision is reduced but tends to be stable for years.',
+    facts:['Almost always male', 'Starts in childhood', 'Low-vision tools help daily life'],
+    redFlag:'Any eye trauma, new flashes, or a dark curtain — risk of hemorrhage or detachment; go in today.',
     desc:'An inherited condition — almost always affecting males — in which the layers of the retina split. The foveal center shows a characteristic cystic "spoke-wheel" pattern on exam. Central visual acuity is reduced, typically stable in childhood, with gradual decline through adulthood. Up to half of patients also have peripheral schisis that raises detachment risk.',
     treatment:'There is no proven treatment to reverse the central changes; gene therapy trials are active. Carbonic anhydrase inhibitor drops (dorzolamide) sometimes reduce the cystic changes. Peripheral schisis is monitored closely; surgery is sometimes needed for detachment or vitreous hemorrhage.',
     atHome:'Protective eyewear during sports is essential — minor trauma can trigger a hemorrhage or detachment. School and workplace accommodations help with reading-heavy tasks. Genetic counseling matters for family planning.',
@@ -1889,6 +2027,9 @@ const DISEASES = [
   { id:'myopia', name:'Nearsightedness (myopia)', short:'Myopia',
     cat:['refractive','blur'], category:'refractive',
     oneLiner:'Distance is blurry, close-up is sharp',
+    headline:'Your eye is slightly too long. Distance blurs; close-up stays sharp.',
+    facts:['~40% of US adults', 'Fully correctable', 'Progresses through the teens'],
+    redFlag:'Sudden flashes, a shower of floaters, or a curtain in your vision — high myopia raises detachment risk.',
     desc:'The eye is slightly too long or the cornea too steep, so light focuses in front of the retina. Distance vision is blurry; near vision is sharp without glasses. Onset is usually in childhood and progresses through the teens and twenties. High myopia is also a lifelong risk factor for retinal detachment, glaucoma, and myopic macular degeneration, so routine dilated exams matter.',
     treatment:'Glasses, contact lenses, and laser refractive surgery (LASIK, SMILE, PRK) all correct the blur. In growing children, atropine eye drops and orthokeratology (overnight-wear contacts) can slow progression — ask about myopia control if a child\'s prescription is increasing rapidly.',
     atHome:'Children benefit from at least 90 minutes a day of outdoor time, which slows myopia progression. For screen-heavy work and schoolwork, follow the 20-20-20 rule: every 20 minutes, look at something 20 feet away for 20 seconds.',
@@ -1898,6 +2039,9 @@ const DISEASES = [
   { id:'hyperopia', name:'Farsightedness (hyperopia)', short:'Hyperopia',
     cat:['refractive','blur'], category:'refractive',
     oneLiner:'Near work strains, often clear at distance',
+    headline:'Your eye is slightly too short. Reading strains; distance may still be okay.',
+    facts:['~26% of US adults', 'Common in kids', 'Glasses, contacts, or LASIK'],
+    redFlag:'A child who closes or crosses one eye to see — needs a pediatric exam promptly.',
     desc:'The eye is slightly too short or the cornea too flat. Young patients often compensate by focusing (accommodating), so vision seems normal but near work causes eyestrain, headaches, and fatigue. With age, the focusing power declines and both near and distance can blur. Children with uncorrected hyperopia can develop crossed eyes or amblyopia and need to be screened.',
     treatment:'Glasses (plus-power lenses) and contact lenses are the standard treatment. Refractive surgery works for mild to moderate cases.',
     atHome:'If you get headaches after sustained reading or close work, that is often the first sign and deserves an eye exam. Reading glasses can be bought over the counter, but a prescription set is worth it for daily wear.',
@@ -1907,6 +2051,9 @@ const DISEASES = [
   { id:'presbyopia', name:'Presbyopia', short:'Presbyopia',
     cat:['refractive','blur'], category:'refractive',
     oneLiner:'Age-related loss of near focus — universal after ~45',
+    headline:'Your focusing lens stiffens with age. Small print goes first.',
+    facts:['Nearly everyone after 45', 'Not a disease', 'Readers, bifocals, or surgery'],
+    redFlag:'Under 40 and near vision is suddenly difficult — see your eye doctor; likely something else.',
     desc:'The lens of the eye loses its elasticity with age, so it cannot change shape to focus on near objects. This is universal and begins to become noticeable around age 40–45. Distance vision is unchanged. Patients typically describe needing to hold menus, phones, and small print farther and farther away.',
     treatment:'Reading glasses are the simplest solution. Bifocals and progressive lenses handle both distance and near in one pair. Multifocal and monovision contact lenses are alternatives. Vuity (pilocarpine) drops provide a few hours of near focus temporarily. Presbyopia-correcting intraocular lenses are an option at the time of cataract surgery.',
     atHome:'Keep a pair of readers in each room where you read. Phone zoom and font-size settings reduce the need. Brighter task lighting makes a dramatic difference in readability.',
@@ -1916,6 +2063,9 @@ const DISEASES = [
   { id:'dryeye', name:'Dry eye disease', short:'Dry eye',
     cat:['blur'], category:'cornea',
     oneLiner:'Burning, grittiness, and vision that comes and goes',
+    headline:'Your tear film breaks up too fast between blinks. Vision flickers, eyes burn.',
+    facts:['Very common with age & screens', 'Mostly oil-gland related', 'Several good treatments'],
+    redFlag:'Severe pain, sudden light sensitivity, or a visible white spot on the cornea — same-day care.',
     desc:'The tear film that coats the front of the eye is unstable, either from reduced tear production (aqueous deficient) or — far more commonly — from blocked oil glands in the eyelids (evaporative dry eye). Vision is usually fine right after a blink and then blurs as the tear film breaks up, giving a characteristic flickering or intermittent blur. Screen use suppresses blink rate and makes it dramatically worse.',
     treatment:'Start with preservative-free artificial tears and warm compresses + lid hygiene twice a day. Prescription drops (cyclosporine, lifitegrast, perfluorohexyloctane) treat the underlying inflammation. In-office procedures (meibomian gland expression, intense pulsed light, radiofrequency) are offered for refractory cases. Punctal plugs block tear drainage.',
     atHome:'Apply a warm compress to closed eyelids for 10 minutes once or twice daily. Blink deliberately and often when using screens. A humidifier at the bedside helps. Omega-3 supplementation can make a difference over 6–12 weeks.',
@@ -1925,6 +2075,9 @@ const DISEASES = [
   { id:'astigmatism', name:'Astigmatism', short:'Astigmatism',
     cat:['refractive','blur'], category:'refractive',
     oneLiner:'Blurry at all distances, lights streak',
+    headline:'Your cornea is slightly football-shaped. Everything is a bit soft and streaky.',
+    facts:['~33% of US adults', 'Lifelong but stable', 'Glasses, contacts, or LASIK'],
+    redFlag:'Prescription changing every few months in a young adult — check for early keratoconus.',
     desc:'The cornea — the front surface of the eye — is shaped more like a football than a basketball, curved more steeply in one direction than the other. Light focuses to several points instead of a single point, so vision is blurry or doubled at every distance. Patients frequently describe streaks and starbursts from point light sources, especially headlights and traffic lights at night. Mild astigmatism is extremely common and usually coexists with nearsightedness or farsightedness.',
     treatment:'Astigmatism is corrected with toric (cylindrical) glasses, toric contact lenses, or refractive surgery (LASIK, PRK, SMILE). At the time of cataract surgery, a toric intraocular lens corrects the astigmatism and the cataract together. Correction is included in the same prescription as the underlying nearsightedness or farsightedness.',
     atHome:'Keep an up-to-date prescription — astigmatism changes gradually and a stale prescription causes headaches and eye fatigue after reading or screen use. Good room lighting with reduced screen glare helps, especially at night.',
@@ -1934,6 +2087,9 @@ const DISEASES = [
   { id:'keratoconus', name:'Keratoconus', short:'Keratoconus',
     cat:['cornea','blur'], category:'cornea',
     oneLiner:'Cornea bulges into a cone — ghosting and glare',
+    headline:'Your cornea thins and bulges into a cone. Vision ghosts and streaks heavily at night.',
+    facts:['Starts late teens / early 20s', 'Crosslinking stops it early', 'Never rub your eyes'],
+    redFlag:'Rapidly changing prescription, or sudden severe pain and vision loss — same-day care (hydrops risk).',
     desc:'The cornea progressively thins and bulges forward into a cone-like shape, usually beginning in the late teens or early twenties. The irregular corneal surface produces increasing astigmatism, ghosting of letters and lights, and heavy glare — often much worse at night. Progression typically slows by the mid-thirties to forties. Vigorous eye rubbing accelerates it significantly and is strongly associated with onset. Keratoconus is more common in patients with allergies, Down syndrome, and connective-tissue disorders.',
     treatment:'Corneal crosslinking (CXL) — a brief in-office procedure using riboflavin drops and ultraviolet light — arrests progression and is most effective when done early. Vision is corrected with specialty contact lenses (scleral, hybrid, or rigid gas-permeable), which neutralize the irregular surface. Severe or scarred cases may ultimately need a corneal transplant (DALK or PKP).',
     atHome:'Do not rub your eyes — this is the single most important behavior change. Treat underlying itch with allergy drops, cool compresses, and avoiding allergens. Polarized sunglasses and a wide-brimmed hat help with daytime glare.',
@@ -1943,6 +2099,9 @@ const DISEASES = [
   { id:'pvd', name:'Floaters & posterior vitreous detachment', short:'Floaters / PVD',
     cat:['blur'], category:'retinal',
     oneLiner:'Drifting spots, strings, and brief flashes',
+    headline:'The gel inside your eye shrinks and pulls off the retina. New floaters appear.',
+    facts:['Common after age 50', 'Usually benign', '~10–15% tear the retina'],
+    redFlag:'A sudden shower of new floaters, persistent flashes, or a dark curtain — same-day urgent.',
     desc:'The vitreous — the clear gel filling the back of the eye — shrinks and pulls away from the retina with age, most commonly in the fifties to sixties. The event produces new floaters (spots, strings, and cobwebs that drift across vision) and sometimes brief flashes of light at the edge of vision, especially in dim conditions. Most posterior vitreous detachments are benign, but about 10 to 15 percent tear the retina as they pull away. A tear is an urgent, same-day problem because it can progress to retinal detachment.',
     treatment:'An uncomplicated PVD needs no treatment — floaters typically settle and become less noticeable over weeks to months as the brain learns to ignore them. If a retinal tear is found at the dilated exam, in-office laser seals it and prevents progression to detachment. Vitrectomy surgery is reserved for severely disabling persistent floaters that interfere with daily life.',
     atHome:'Expect new floaters to drift less and become less bothersome over time. Bright white backgrounds (sky, computer screens) make them most visible and sometimes most distracting. Good lighting with warmer tones reduces their prominence.',
@@ -1952,6 +2111,9 @@ const DISEASES = [
   { id:'cvd', name:'Color vision deficiency', short:'Color vision',
     cat:['inherited'], category:'inherited',
     oneLiner:'Reds and greens, or blues and yellows, blend together',
+    headline:'A color channel does not register. Sharpness is unaffected — only color telling-apart.',
+    facts:['~8% of men, ~0.5% of women', 'Inherited and stable', 'Does not blur vision'],
+    redFlag:'Sudden color changes in adulthood — not normal CVD; check for optic nerve disease.',
     subtypes:[
       { id:'deutan', name:'Deuteranopia (red-green)', hint:'Most common form — green-weak' },
       { id:'protan', name:'Protanopia (red-weak)', hint:'Reds appear darker and duller' },
@@ -1966,6 +2128,9 @@ const DISEASES = [
   { id:'amblyopia', name:'Amblyopia (lazy eye)', short:'Amblyopia',
     cat:['inherited'], category:'inherited',
     oneLiner:'One eye never learned to see clearly',
+    headline:'One eye never learned to see clearly in childhood. The eye itself is normal.',
+    facts:['~3% of children', 'Treat before age 10', 'Patching + newer digital therapies'],
+    redFlag:'A child covering an eye, with a drifting eye, or failing a school screening — see a pediatric ophthalmologist.',
     desc:'Amblyopia is a developmental condition in which one eye never learns to see clearly, even though the eye itself is structurally normal. It develops in childhood when the brain suppresses input from an eye that is misaligned (strabismus), has a much stronger prescription than the other (anisometropia), or is visually blocked (cataract, droopy eyelid). About 3 percent of children have some degree of amblyopia. Treatment is most effective before age 8 to 10 but newer evidence shows meaningful gains can still be made in older children and some adults.',
     treatment:'The underlying cause is addressed first — glasses for refractive amblyopia, surgical repair for structural deprivation, alignment surgery for strabismus. The weaker eye is then strengthened by patching the stronger eye a few hours a day, or by blurring the stronger eye with atropine drops. Newer dichoptic digital-therapy apps are useful for older children and adults who have aged out of traditional patching.',
     atHome:'Follow the patching schedule your doctor sets — patching works only when the child is doing focused visual tasks (reading, drawing, screen time), not passive activities. Consistency matters more than daily hours. Make it a routine, not a punishment, with rewards and sibling buy-in.',
@@ -2543,13 +2708,37 @@ function updateDetailScene(){
   const d = currentDisease();
   el('detail-title').textContent = d.name;
   el('detail-sub').textContent = d.oneLiner;
-  el('detail-desc').textContent = d.desc;
+  // Plain-English headline replaces the dense opening paragraph
+  const headlineEl = el('detail-headline');
+  if (headlineEl) headlineEl.textContent = d.headline || d.desc;
+  // Scannable fact pills
+  renderFactPills(d);
+  // Critical safety callout — always visible above the tabs
+  renderRedFlag(d);
   el('detail-scene').style.backgroundImage = `url('${d.img.replace('w=1600','w=1400')}')`;
   qsa('.detail-tab').forEach(t => t.classList.toggle('is-active', t.dataset.tab === 'overview'));
   renderDetailTab('overview');
   renderSubtypePicker();
   renderCtaScenes();
   setStage(state.stage);
+}
+
+function renderFactPills(d){
+  const wrap = el('detail-facts');
+  if (!wrap) return;
+  const facts = d.facts || [];
+  if (facts.length === 0) { wrap.style.display = 'none'; return; }
+  wrap.style.display = '';
+  wrap.innerHTML = facts.map(f => `<span class="fact-pill">${f}</span>`).join('');
+}
+
+function renderRedFlag(d){
+  const card = el('detail-redflag');
+  const text = el('detail-redflag-text');
+  if (!card || !text) return;
+  if (!d.redFlag) { card.style.display = 'none'; return; }
+  card.style.display = '';
+  text.textContent = d.redFlag;
 }
 
 // Populate the "Try a scene" CTA with a 2x2 preview of real environment
@@ -2609,21 +2798,43 @@ function renderSubtypePicker(){
   hint.textContent = active?.hint || '';
 }
 
+// Break a long paragraph into short scannable items. Splits on sentence
+// boundaries but keeps common abbreviations and decimal numbers intact.
+// Short text (≤2 sentences) renders as a single paragraph, not a list.
+function splitSentences(text){
+  if (!text) return [];
+  // Protect common abbreviations before sentence splitting
+  const guarded = text
+    .replace(/\be\.g\./g, 'eⴰgⴰ')
+    .replace(/\bi\.e\./g, 'iⴰeⴰ')
+    .replace(/\bvs\./g, 'vsⴰ')
+    .replace(/\bU\.S\./g, 'Uⴰ Sⴰ')
+    .replace(/(\d)\.(\d)/g, '$1ⴰ$2');
+  const parts = guarded.split(/(?<=[.!?])\s+(?=[A-Z0-9])/);
+  return parts.map(s => s.replace(/ⴰ/g, '.').trim()).filter(Boolean);
+}
+
 function renderDetailTab(tabId){
   const d = currentDisease();
   const body = el('detail-tab-body');
   if (!body) return;
-  let html = '';
-  if (tabId === 'overview') {
-    html = `<p>${d.desc}</p>`;
-  } else if (tabId === 'treatment') {
-    html = `<p>${d.treatment || ''}</p>`;
-  } else if (tabId === 'athome') {
-    html = `<p>${d.atHome || ''}</p>`;
-  } else if (tabId === 'warn') {
-    html = `<p>${d.whenToCall || ''}</p>`;
+  const textFor = {
+    overview:  d.desc || '',
+    treatment: d.treatment || '',
+    athome:    d.atHome || '',
+    warn:      d.whenToCall || ''
+  }[tabId] || '';
+  const sentences = splitSentences(textFor);
+  const tone = (tabId === 'warn') ? 'warn' : 'default';
+  if (sentences.length <= 1) {
+    body.innerHTML = `<p class="tab-prose ${tone}">${textFor}</p>`;
+    return;
   }
-  body.innerHTML = html;
+  // Render each sentence as a "key point" line with a subtle marker.
+  // Gives the dense paragraph visual breathing room without changing the content.
+  body.innerHTML = '<ul class="tab-points ' + tone + '">' +
+    sentences.map(s => `<li>${s}</li>`).join('') +
+    '</ul>';
 }
 
 // ---------- Environment picker ----------
