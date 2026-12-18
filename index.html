@@ -67,19 +67,30 @@ img { display: block; max-width: 100%; }
 /* === App shell === */
 #app { position: fixed; inset: 0; overflow: hidden; }
 
-/* Screens */
+/* Screens
+   An inactive screen is faded + de-interactive. Crucially, visibility:hidden
+   also stops descendants (including those with their own pointer-events:auto)
+   from capturing touches. Without this, absolute-positioned widgets inside
+   the hidden #live screen (stage slider, Hold-to-compare button, env thumb
+   strip, narration card) would silently intercept taps on whatever screen
+   was visible — a touch dead-zone that moved with the viewport.
+   The visibility transition is delayed until the opacity fade finishes, so
+   the exit animation still plays. */
 .screen {
   position: absolute; inset: 0;
   opacity: 0;
+  visibility: hidden;
   pointer-events: none;
-  transition: opacity var(--dur) var(--ease), transform var(--dur) var(--ease);
+  transition: opacity var(--dur) var(--ease), transform var(--dur) var(--ease), visibility 0s linear var(--dur);
   transform: translateY(8px);
   will-change: opacity, transform;
 }
 .screen.is-active {
   opacity: 1;
+  visibility: visible;
   pointer-events: auto;
   transform: none;
+  transition: opacity var(--dur) var(--ease), transform var(--dur) var(--ease), visibility 0s linear 0s;
 }
 .screen.is-leaving {
   transform: translateY(-4px);
