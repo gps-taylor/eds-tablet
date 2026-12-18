@@ -195,6 +195,96 @@ img { display: block; max-width: 100%; }
    intent fast enough and the swipe gets dropped. */
 #home { overflow-y: auto; -webkit-overflow-scrolling: touch; touch-action: pan-y; padding-top: 0; padding-bottom: 120px; background: var(--bg); overscroll-behavior: contain; }
 .home-wrap { padding: 92px 40px 40px; }
+
+/* Home hero — warm, personal, and sets the tone */
+.home-hero { margin-bottom: 28px; max-width: 72ch; }
+.home-eyebrow {
+  font-size: 12px; font-weight: 600;
+  letter-spacing: 0.14em; text-transform: uppercase;
+  color: var(--ink-3);
+  margin-bottom: 10px;
+}
+.home-title {
+  font-size: 44px; font-weight: 700;
+  letter-spacing: -0.03em; line-height: 1.02;
+  margin-bottom: 14px;
+}
+.home-lede {
+  color: var(--ink-2); font-size: 17px; line-height: 1.45;
+  max-width: 62ch;
+}
+
+/* First-visit "how to use it" card — dismissible, warm, with numbered steps */
+.welcome-card {
+  background: linear-gradient(180deg, var(--bg-elev) 0%, var(--bg-sunken) 100%);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  padding: 20px 24px 22px;
+  margin-bottom: 28px;
+  position: relative;
+  box-shadow: 0 4px 16px rgba(0,0,0,0.04);
+}
+.welcome-head {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 16px;
+}
+.welcome-title {
+  font-size: 14px; font-weight: 600;
+  letter-spacing: -0.005em;
+  color: var(--ink-1);
+}
+.welcome-dismiss {
+  width: 28px; height: 28px;
+  display: grid; place-items: center;
+  background: transparent;
+  color: var(--ink-3);
+  border-radius: 100px;
+  transition: background var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
+}
+.welcome-dismiss:hover { background: rgba(0,0,0,0.05); color: var(--ink-1); }
+.welcome-steps {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 14px;
+}
+.welcome-step {
+  display: flex; gap: 12px; align-items: flex-start;
+}
+.welcome-step-num {
+  flex-shrink: 0;
+  width: 26px; height: 26px;
+  border-radius: 100px;
+  background: var(--ink);
+  color: var(--bg);
+  font-size: 13px; font-weight: 600;
+  display: grid; place-items: center;
+}
+.welcome-step-body { flex: 1; min-width: 0; }
+.welcome-step-t {
+  font-size: 14px; font-weight: 600;
+  color: var(--ink-1);
+  line-height: 1.25;
+}
+.welcome-step-s {
+  font-size: 12.5px;
+  color: var(--ink-3);
+  line-height: 1.4;
+  margin-top: 2px;
+}
+
+/* Section headers for the library */
+.home-section-head {
+  display: flex; align-items: baseline; justify-content: space-between;
+  margin: 10px 0 14px;
+}
+.home-section-title {
+  font-size: 22px; font-weight: 600;
+  letter-spacing: -0.015em;
+  color: var(--ink-1);
+}
+.home-section-meta {
+  font-size: 13px; color: var(--ink-3); font-weight: 500;
+}
 .section-head { display:flex; align-items: baseline; justify-content: space-between; margin: 8px 0 20px; padding: 0 40px; }
 .section-head h2 { font-size: 22px; font-weight: 600; letter-spacing: -0.015em; }
 .section-head a { color: var(--accent-ink); font-size: 14px; font-weight: 500; text-decoration: none; }
@@ -409,20 +499,20 @@ img { display: block; max-width: 100%; }
   display: flex; flex-wrap: wrap; gap: 6px;
 }
 .fact-pill {
-  display: inline-flex; align-items: center; gap: 6px;
-  padding: 6px 12px 6px 10px;
+  display: inline-flex; align-items: center; gap: 7px;
+  padding: 6px 12px 6px 9px;
   background: var(--bg-elev);
   border: 1px solid var(--line);
   border-radius: 100px;
   font-size: 12.5px; font-weight: 500;
   color: var(--ink-2);
   white-space: nowrap;
+  transition: border-color var(--dur-fast) var(--ease), transform var(--dur-fast) var(--ease);
 }
-.fact-pill::before {
-  content: '';
-  width: 6px; height: 6px;
-  background: var(--accent-ink, #e07a3c);
-  border-radius: 50%;
+.fact-pill:hover { border-color: var(--line-strong); }
+.fact-ico {
+  width: 14px; height: 14px;
+  color: var(--accent-ink, #e07a3c);
   flex-shrink: 0;
 }
 
@@ -905,6 +995,28 @@ img { display: block; max-width: 100%; }
 .split-btn svg { width: 22px; height: 22px; }
 .split-btn.is-active { background: rgba(255,255,255,0.9); color: var(--ink); }
 .split-btn:active { transform: scale(0.96); }
+.split-btn .play-icon,
+.split-btn .pause-icon { width: 20px; height: 20px; }
+.split-btn.is-playing .play-icon { display: none; }
+.split-btn.is-playing .pause-icon { display: block; }
+.split-btn.is-playing { background: rgba(255,255,255,0.9); color: var(--ink); }
+/* Little progress halo while auto-playing — gives the user something to
+   watch and signals how far through the progression they are. */
+.split-btn.is-playing::after {
+  content: '';
+  position: absolute; inset: -3px;
+  border-radius: inherit;
+  border: 2px solid rgba(255,255,255,0.5);
+  border-top-color: var(--ink);
+  opacity: 0.8;
+  pointer-events: none;
+  animation: progressSpin 1.2s linear infinite;
+}
+@keyframes progressSpin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+.split-btn { position: relative; }
 
 .live-bottom-actions {
   display: flex;
@@ -1306,8 +1418,18 @@ img { display: block; max-width: 100%; }
 
   /* Home */
   .home-wrap { padding: calc(env(safe-area-inset-top, 0px) + 76px) 20px 140px; }
-  #home h1 { font-size: 30px !important; line-height: 1.05; margin-bottom: 6px; }
-  #home .home-wrap p { font-size: 15px; margin-bottom: 20px; }
+  .home-hero { margin-bottom: 22px; }
+  .home-eyebrow { font-size: 11px; margin-bottom: 8px; }
+  .home-title { font-size: 32px; line-height: 1.02; margin-bottom: 10px; letter-spacing: -0.025em; }
+  .home-lede { font-size: 15px; }
+  .welcome-card { padding: 16px 18px 18px; margin-bottom: 22px; border-radius: 16px; }
+  .welcome-steps { grid-template-columns: 1fr; gap: 12px; }
+  .welcome-step-num { width: 24px; height: 24px; font-size: 12.5px; }
+  .welcome-step-t { font-size: 13.5px; }
+  .welcome-step-s { font-size: 12.5px; }
+  .home-section-title { font-size: 18px; }
+  .home-section-meta { font-size: 12px; }
+  .home-section-head { margin: 4px 0 12px; }
   .chips { padding: 0 0 18px 0; gap: 6px; }
   .chip { padding: 8px 12px; font-size: 13px; }
   .disease-grid {
@@ -1550,9 +1672,53 @@ img { display: block; max-width: 100%; }
       </div>
     </header>
     <div class="home-wrap">
-      <h1 style="font-size: 44px; font-weight: 700; letter-spacing: -0.03em; margin-bottom: 8px;">Choose a condition</h1>
-      <p style="color: var(--ink-3); font-size: 17px; margin-bottom: 20px;">Fifteen conditions across refractive, cornea, lens, retinal, optic-nerve, and inherited disease — each with adjustable stages and environments.</p>
+      <!-- Hero: warm welcome instead of the old cold "Choose a condition" label -->
+      <div class="home-hero">
+        <div class="home-eyebrow" id="home-eyebrow">Welcome</div>
+        <h1 class="home-title">See what they see.</h1>
+        <p class="home-lede">Fifteen eye conditions, rendered live through your camera or in everyday scenes. Built so doctors, patients, families, and students can share the same view.</p>
+      </div>
+
+      <!-- First-visit 3-step quick start. Dismissible; stays hidden after dismissal. -->
+      <div class="welcome-card" id="welcome-card" style="display:none">
+        <div class="welcome-head">
+          <div class="welcome-title">Three taps to see any condition</div>
+          <button class="welcome-dismiss" id="welcome-dismiss" aria-label="Dismiss welcome card">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
+        </div>
+        <div class="welcome-steps">
+          <div class="welcome-step">
+            <div class="welcome-step-num">1</div>
+            <div class="welcome-step-body">
+              <div class="welcome-step-t">Pick a condition</div>
+              <div class="welcome-step-s">Browse the library below by anatomy.</div>
+            </div>
+          </div>
+          <div class="welcome-step">
+            <div class="welcome-step-num">2</div>
+            <div class="welcome-step-body">
+              <div class="welcome-step-t">Preview live or in a scene</div>
+              <div class="welcome-step-s">Use your camera, or try everyday places.</div>
+            </div>
+          </div>
+          <div class="welcome-step">
+            <div class="welcome-step-num">3</div>
+            <div class="welcome-step-body">
+              <div class="welcome-step-t">Dial the severity</div>
+              <div class="welcome-step-s">Early to advanced, with clinical narration.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
       <div class="quick-row" id="quick-row"></div>
+
+      <div class="home-section-head">
+        <h2 class="home-section-title">The library</h2>
+        <div class="home-section-meta" id="library-count"></div>
+      </div>
+
       <div class="chips" style="padding: 0 0 24px 0" id="disease-filters">
         <button class="chip is-active" data-filter="all">All</button>
         <button class="chip" data-filter="refractive">Refractive</button>
@@ -1748,6 +1914,10 @@ img { display: block; max-width: 100%; }
         <div class="live-bottom-actions">
           <button class="split-btn glass" id="split-btn" title="Side-by-side compare" aria-label="Side-by-side compare">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="12" y1="3" x2="12" y2="21"/></svg>
+          </button>
+          <button class="split-btn glass" id="progress-btn" title="Watch the condition progress" aria-label="Watch the condition progress">
+            <svg class="play-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="7 4 20 12 7 20 7 4"/></svg>
+            <svg class="pause-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style="display:none"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>
           </button>
           <div class="compare-btn glass" id="compare-btn">Hold to compare</div>
         </div>
@@ -2270,6 +2440,7 @@ const state = {
   cameraActive: false,
   cameraFacing: 'environment',
   filter: 'all',
+  progressRun: null,       // active auto-play progression, or null
 };
 
 const el = (id) => document.getElementById(id);
@@ -2291,6 +2462,24 @@ function saveRecent(r){
   const list = loadRecents().filter(x => !(x.diseaseId === r.diseaseId && x.environmentId === r.environmentId));
   list.unshift({ ...r, ts: Date.now() });
   localStorage.setItem(RECENTS_KEY, JSON.stringify(list.slice(0, 10)));
+}
+
+const WELCOME_KEY = 'eds-companion-welcomed';
+function isFirstVisit(){
+  try { return !localStorage.getItem(WELCOME_KEY); } catch { return true; }
+}
+function markWelcomed(){
+  try { localStorage.setItem(WELCOME_KEY, '1'); } catch {}
+}
+
+// Time-of-day greeting for the home eyebrow — small human touch that
+// makes the app feel addressed to the person in front of it.
+function greeting(){
+  const h = new Date().getHours();
+  if (h < 5) return 'Still up';
+  if (h < 12) return 'Good morning';
+  if (h < 18) return 'Good afternoon';
+  return 'Good evening';
 }
 
 const FAVORITES_KEY = 'eds-companion-favorites';
@@ -2344,7 +2533,9 @@ document.addEventListener('DOMContentLoaded', () => {
   renderEnvScroll();
   bindUI();
   go('splash', { push: false });
-  setTimeout(() => go('signin', { push: false }), 1200);
+  // Prototype — no auth wall. Straight to the library.
+  // The welcome card on home handles first-time orientation.
+  setTimeout(() => go('home', { push: false }), 1100);
 });
 
 function applyPrefs(){
@@ -2358,13 +2549,56 @@ function applyPrefs(){
   });
   // Mirror overflow menu toggles
   updateOverflowToggles();
+  // Personalize the home header with a time-of-day greeting; first-time
+  // visitors see "Welcome" so the app feels like it's introducing itself.
+  renderHomeHero();
+}
+
+function renderHomeHero(){
+  const eyebrow = el('home-eyebrow');
+  if (eyebrow) {
+    eyebrow.textContent = isFirstVisit() ? 'Welcome' : greeting();
+  }
+  const welcome = el('welcome-card');
+  if (welcome) {
+    welcome.style.display = isFirstVisit() ? '' : 'none';
+  }
+  const count = el('library-count');
+  if (count) {
+    count.textContent = `${DISEASES.length} conditions`;
+  }
 }
 
 // ---------- UI bindings ----------
 function bindUI(){
+  // Signin screen is bypassed for the prototype flow, but its handlers still
+  // exist in case someone lands there directly from a deep link.
   el('signin-continue').addEventListener('click', () => go('home'));
   el('signin-apple').addEventListener('click', () => go('home'));
   el('signin-google').addEventListener('click', () => go('home'));
+
+  // Welcome card dismiss — one-time orientation, stored in localStorage.
+  const welcomeDismiss = el('welcome-dismiss');
+  if (welcomeDismiss) {
+    welcomeDismiss.addEventListener('click', () => {
+      markWelcomed();
+      const card = el('welcome-card');
+      if (card) {
+        card.style.transition = 'opacity 200ms ease, transform 200ms ease, max-height 260ms ease, margin 260ms ease, padding 260ms ease';
+        card.style.opacity = '0';
+        card.style.transform = 'translateY(-4px)';
+        card.style.maxHeight = card.offsetHeight + 'px';
+        requestAnimationFrame(() => {
+          card.style.maxHeight = '0';
+          card.style.padding = '0';
+          card.style.marginBottom = '0';
+        });
+        setTimeout(() => { card.style.display = 'none'; }, 280);
+      }
+      // Also refresh the eyebrow greeting from "Welcome" to time-of-day.
+      renderHomeHero();
+    });
+  }
   el('signin-email').addEventListener('keydown', e => { if (e.key === 'Enter') go('home'); });
 
   el('home-avatar').addEventListener('click', () => go('account'));
@@ -2372,7 +2606,7 @@ function bindUI(){
   el('disease-avatar').addEventListener('click', () => go('account'));
   el('env-back').addEventListener('click', () => back());
   el('env-avatar').addEventListener('click', () => go('account'));
-  el('live-back').addEventListener('click', () => { stopCamera(); back(); });
+  el('live-back').addEventListener('click', () => { stopProgression({ silent:true }); stopCamera(); back(); });
   el('recents-back').addEventListener('click', () => back());
   el('account-back').addEventListener('click', () => back());
   el('settings-back').addEventListener('click', () => back());
@@ -2448,6 +2682,19 @@ function bindUI(){
     const live = el('live');
     live.classList.toggle('is-split');
     el('split-btn').classList.toggle('is-active', live.classList.contains('is-split'));
+  });
+
+  // "Watch it progress" — the storytelling control. Press play and the
+  // slider auto-sweeps from 0 → 100% over ~16s, lingering at each of
+  // the three stage pins with a narration pop so the viewer can see
+  // what early, moderate, and advanced actually look like in sequence.
+  el('progress-btn').addEventListener('click', () => {
+    if (state.progressRun) stopProgression();
+    else startProgression();
+  });
+  // Any manual slider movement cancels auto-play — stay in sync with intent.
+  el('live-slider').addEventListener('input', () => {
+    if (state.progressRun) stopProgression({ silent: true });
   });
 
   // Overflow menu
@@ -2704,6 +2951,105 @@ function stageName(v){
   return 'Advanced';
 }
 
+// ---- Progression auto-play ----
+// Narrated sweep from normal → early → moderate → advanced. Patients get
+// to watch, with words, how the disease actually unfolds over time. The
+// sequence linger-pauses at each stage long enough to read the narration.
+function startProgression(){
+  if (state.progressRun) return;
+  const btn = el('progress-btn');
+  if (btn) btn.classList.add('is-playing');
+  // Stop any manual compare-hold while playing.
+  state.compareHeld = false;
+
+  // Choreography: start at Normal, then move to Early, Moderate, Advanced.
+  // Each keyframe has a value, a label for the stage chip, and whether to
+  // show a narration pop at that moment.
+  const d = currentDisease();
+  const sequence = [
+    { v: 0,  hold: 1400, label: 'Normal',   narrate: false },
+    { v: 25, hold: 3800, label: 'Early',    narrate: 'early' },
+    { v: 55, hold: 3800, label: 'Moderate', narrate: 'moderate' },
+    { v: 90, hold: 4200, label: 'Advanced', narrate: 'advanced' },
+  ];
+  // Interpolate smoothly between keyframes with RAF so the slider actually
+  // slides rather than snaps. Stage-held periods render as static frames.
+  let idx = 0;
+  const slider = el('live-slider');
+  const stageLabel = el('live-stage-value');
+
+  const applyAt = (v) => {
+    setStage(v);
+    applyFxTo(el('live-fx-wrap'), state.diseaseId, v);
+    if (slider) slider.value = v;
+    if (stageLabel) stageLabel.textContent = stageName(v);
+  };
+
+  const narrate = (key) => {
+    if (!key) return;
+    const text = (NARRATIONS[state.diseaseId] || {})[key];
+    if (!text) return;
+    const card = el('narration');
+    const txt = el('narration-text');
+    if (!card || !txt) return;
+    txt.textContent = text;
+    card.classList.add('is-visible');
+  };
+
+  const run = () => {
+    if (!state.progressRun) return;
+    if (idx >= sequence.length) {
+      stopProgression();
+      return;
+    }
+    const prev = idx === 0 ? { v: 0 } : sequence[idx - 1];
+    const next = sequence[idx];
+    const tweenDur = idx === 0 ? 0 : 900;
+    const start = performance.now();
+    const tween = () => {
+      if (!state.progressRun) return;
+      const now = performance.now();
+      const t = Math.min(1, (now - start) / Math.max(1, tweenDur));
+      const eased = t * (2 - t); // easeOutQuad
+      const v = prev.v + (next.v - prev.v) * eased;
+      applyAt(v);
+      if (t < 1) {
+        state.progressRun.rafId = requestAnimationFrame(tween);
+      } else {
+        applyAt(next.v);
+        narrate(next.narrate);
+        state.progressRun.timerId = setTimeout(() => {
+          idx++;
+          run();
+        }, next.hold);
+      }
+    };
+    if (tweenDur === 0) {
+      applyAt(next.v);
+      narrate(next.narrate);
+      state.progressRun.timerId = setTimeout(() => { idx++; run(); }, next.hold);
+    } else {
+      state.progressRun.rafId = requestAnimationFrame(tween);
+    }
+  };
+
+  state.progressRun = { rafId: null, timerId: null };
+  run();
+}
+
+function stopProgression({ silent = false } = {}){
+  if (!state.progressRun) return;
+  if (state.progressRun.rafId) cancelAnimationFrame(state.progressRun.rafId);
+  if (state.progressRun.timerId) clearTimeout(state.progressRun.timerId);
+  state.progressRun = null;
+  const btn = el('progress-btn');
+  if (btn) btn.classList.remove('is-playing');
+  if (!silent) {
+    const card = el('narration');
+    if (card) card.classList.remove('is-visible');
+  }
+}
+
 function updateDetailScene(){
   const d = currentDisease();
   el('detail-title').textContent = d.name;
@@ -2723,13 +3069,41 @@ function updateDetailScene(){
   setStage(state.stage);
 }
 
+// Pick a small glyph for a fact pill based on its wording. Keeps the
+// three key facts visually distinct without requiring per-condition
+// icon authoring.
+function iconForFact(text){
+  const t = text.toLowerCase();
+  if (/leading|most|common|universal|\b~?\d+%|percent|\b1 in /.test(t)) return 'users';
+  if (/no cure|treatable|surgery|drops|correctable|crosslink|gene|glasses|contacts|lasik|patching|readers|bifocals|stops?/.test(t)) return 'spark';
+  if (/\b\d+\+|adults|childr|starts?|age|year|teens|infant|years?|birth/.test(t)) return 'clock';
+  if (/silent|painless|no (early|pain|symptoms?)|stable|not a disease/.test(t)) return 'info';
+  if (/inherited|genetic|x-linked|male|female|men|women/.test(t)) return 'dna';
+  if (/diabetes|screen|eye rubbing|allergies|risk/.test(t)) return 'alert';
+  return 'dot';
+}
+function factIconSvg(name){
+  const paths = {
+    users:  '<circle cx="9" cy="8" r="3"/><path d="M3 20c0-3 3-5 6-5s6 2 6 5"/><circle cx="17" cy="9" r="2.3"/><path d="M15 20c0-2.2 2-4 4-4"/>',
+    spark:  '<path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/>',
+    clock:  '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+    info:   '<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>',
+    dna:    '<path d="M7 3c5 4 5 10 10 14M17 3c-5 4-5 10-10 14M7 7h10M7 17h10"/>',
+    alert:  '<path d="M10.3 3.9L2 18a2 2 0 0 0 1.7 3h16.6a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/>',
+    dot:    '<circle cx="12" cy="12" r="4"/>'
+  };
+  return `<svg class="fact-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths[name] || paths.dot}</svg>`;
+}
+
 function renderFactPills(d){
   const wrap = el('detail-facts');
   if (!wrap) return;
   const facts = d.facts || [];
   if (facts.length === 0) { wrap.style.display = 'none'; return; }
   wrap.style.display = '';
-  wrap.innerHTML = facts.map(f => `<span class="fact-pill">${f}</span>`).join('');
+  wrap.innerHTML = facts.map(f => {
+    return `<span class="fact-pill">${factIconSvg(iconForFact(f))}<span>${f}</span></span>`;
+  }).join('');
 }
 
 function renderRedFlag(d){
@@ -3381,7 +3755,7 @@ function timeAgo(ts){
 }
 function signOut(){
   STACK.length = 0;
-  go('signin', { push: false });
+  go('home', { push: false });
 }
 
 // Compose a patient-friendly summary of the current simulation and use the
