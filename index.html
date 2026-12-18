@@ -820,11 +820,39 @@ img { display: block; max-width: 100%; }
   gap: 10px;
 }
 
-/* Split-view divider + labels */
-#live.is-split #live-fx-wrap {
-  clip-path: inset(0 0 0 50%);
-  -webkit-clip-path: inset(0 0 0 50%);
+/* Split-view: a clean copy of the scene/camera layered above the FX and
+   clipped to the left half. Covering the FX this way avoids a known iOS
+   Safari bug where backdrop-filter inside a clip-path'd parent renders
+   as transparent — which was making both halves look like "normal". */
+#split-clean {
+  position: absolute; inset: 0;
+  z-index: 2;              /* same as #live-fx-wrap, but later in DOM = above */
+  display: none;
+  pointer-events: none;
+  overflow: hidden;
+  clip-path: inset(0 50% 0 0);
+  -webkit-clip-path: inset(0 50% 0 0);
 }
+#live.is-split #split-clean { display: block; }
+#split-clean-scene {
+  position: absolute; inset: 0;
+  background-size: cover;
+  background-position: center;
+  background-color: #000;
+  will-change: transform;
+  backface-visibility: hidden;
+}
+#split-clean-camera {
+  position: absolute; inset: 0;
+  width: 100%; height: 100%;
+  object-fit: cover;
+  background: #000;
+  opacity: 0;
+  transition: opacity var(--dur) var(--ease);
+}
+#split-clean-camera.is-active { opacity: 1; }
+#split-clean-camera.is-mirrored { transform: scaleX(-1); }
+
 .split-divider {
   position: absolute;
   top: 0; bottom: 0; left: 50%;
@@ -1530,6 +1558,14 @@ img { display: block; max-width: 100%; }
     <video id="live-video" playsinline muted loop></video>
     <video id="live-camera" playsinline autoplay muted></video>
     <div id="live-fx-wrap"></div>
+    <!-- Split-view clean overlay: a duplicate of the scene/camera layered ABOVE
+         the FX and clipped to the left half. Hides the FX on the "Normal" side
+         without having to clip-path the FX itself, which breaks backdrop-filter
+         rendering on iOS Safari. -->
+    <div id="split-clean" aria-hidden="true">
+      <div id="split-clean-scene"></div>
+      <video id="split-clean-camera" playsinline autoplay muted></video>
+    </div>
     <div class="split-divider" aria-hidden="true"></div>
     <div class="split-label left">Normal</div>
     <div class="split-label right">Simulated</div>
@@ -2627,12 +2663,15 @@ function setLiveEnvironment(envId){
   const scene = el('live-scene');
   const video = el('live-video');
   const cam = el('live-camera');
+  const cleanScene = el('split-clean-scene');
 
   if (e.kind === 'camera') {
     // Keep the still as a fallback behind the video until the stream shows
     scene.style.backgroundImage = `url('${e.img}')`;
+    if (cleanScene) cleanScene.style.backgroundImage = `url('${e.img}')`;
     scene.classList.remove('is-pannable');
     scene.style.transform = 'none';
+    if (cleanScene) cleanScene.style.transform = 'none';
     video.classList.remove('is-active');
     // Start the real-time feed
     startCamera();
@@ -2643,6 +2682,7 @@ function setLiveEnvironment(envId){
     cam.classList.remove('is-active');
     scene.style.opacity = '1';
     scene.style.backgroundImage = `url('${e.img}')`;
+    if (cleanScene) cleanScene.style.backgroundImage = `url('${e.img}')`;
     if (e.kind === 'video') {
       scene.classList.add('is-pannable');
     } else {
@@ -2695,6 +2735,12 @@ async function startCamera({ interactive = false, facing = null } = {}){
   // Use existing stream if we already have one and no flip requested
   if (state.cameraStream && !facing) {
     cam.classList.add('is-active');
+    const cleanCam = el('split-clean-camera');
+    if (cleanCam) {
+      if (cleanCam.srcObject !== state.cameraStream) cleanCam.srcObject = state.cameraStream;
+      cleanCam.play().catch(() => {});
+      cleanCam.classList.add('is-active');
+    }
     state.cameraActive = true;
     scene.style.opacity = '0';
     pill.classList.add('is-visible');
@@ -2734,6 +2780,15 @@ async function startCamera({ interactive = false, facing = null } = {}){
     });
     cam.srcObject = stream;
     await cam.play().catch(() => {});
+    // Mirror the live feed into the split-view clean copy. The browser
+    // shares the same MediaStream across both <video> elements for free.
+    const cleanCam = el('split-clean-camera');
+    if (cleanCam) {
+      cleanCam.srcObject = stream;
+      cleanCam.play().catch(() => {});
+      cleanCam.classList.add('is-active');
+      cleanCam.classList.toggle('is-mirrored', want === 'user');
+    }
     state.cameraStream = stream;
     state.cameraActive = true;
     state.cameraFacing = want;
@@ -2782,6 +2837,12 @@ function stopCamera(){
   stopCameraStream();
   state.cameraActive = false;
   el('live-camera').classList.remove('is-active');
+  const cleanCam = el('split-clean-camera');
+  if (cleanCam) {
+    cleanCam.classList.remove('is-active');
+    try { cleanCam.pause(); } catch {}
+    cleanCam.srcObject = null;
+  }
   el('live-pill').classList.remove('is-visible');
   el('live-scene').style.opacity = '1';
   el('flip-camera').style.display = 'none';
@@ -2912,21 +2973,28 @@ function setupPan(){
   const clamp = (v, lim) => v < -lim ? -lim : v > lim ? lim : v;
   const dz = (v) => Math.abs(v) < DEAD_ZONE ? 0 : v - Math.sign(v) * DEAD_ZONE;
 
+  // Drive both #live-scene and the split-view clean copy so they pan in lockstep.
+  const applyTransform = (tx, ty) => {
+    const value = `translate3d(${tx.toFixed(1)}px, ${ty.toFixed(1)}px, 0)`;
+    const node = scene();
+    if (node) node.style.transform = value;
+    const clean = el('split-clean-scene');
+    if (clean) clean.style.transform = value;
+  };
+
   let running = false;
   const step = () => {
     const dx = targetX - currentX;
     const dy = targetY - currentY;
     if (Math.abs(dx) < EPS && Math.abs(dy) < EPS && !dragging) {
       currentX = targetX; currentY = targetY;
-      const node = scene();
-      if (node) node.style.transform = `translate3d(${currentX.toFixed(1)}px, ${currentY.toFixed(1)}px, 0)`;
+      applyTransform(currentX, currentY);
       running = false;
       return;
     }
     currentX += dx * SMOOTHING;
     currentY += dy * SMOOTHING;
-    const node = scene();
-    if (node) node.style.transform = `translate3d(${currentX.toFixed(1)}px, ${currentY.toFixed(1)}px, 0)`;
+    applyTransform(currentX, currentY);
     requestAnimationFrame(step);
   };
   const kick = () => { if (!running) { running = true; requestAnimationFrame(step); } };
