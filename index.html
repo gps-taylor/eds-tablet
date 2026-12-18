@@ -196,6 +196,38 @@ img { display: block; max-width: 100%; }
 #home { overflow-y: auto; -webkit-overflow-scrolling: touch; touch-action: pan-y; padding-top: 0; padding-bottom: 120px; background: var(--bg); overscroll-behavior: contain; }
 .home-wrap { padding: 92px 40px 40px; }
 
+/* Warm empty state for Recents (and any other list that goes empty) */
+.empty-state {
+  display: flex; flex-direction: column; align-items: center;
+  text-align: center;
+  padding: 48px 32px 24px;
+  gap: 10px;
+}
+.empty-ico {
+  width: 56px; height: 56px;
+  display: grid; place-items: center;
+  background: var(--bg-sunken);
+  border-radius: 100px;
+  color: var(--ink-3);
+  margin-bottom: 4px;
+}
+.empty-ico svg { width: 26px; height: 26px; }
+.empty-title {
+  font-size: 18px; font-weight: 600;
+  letter-spacing: -0.015em;
+  color: var(--ink-1);
+}
+.empty-body {
+  color: var(--ink-3);
+  font-size: 14.5px; line-height: 1.5;
+  max-width: 36ch;
+}
+.empty-cta {
+  margin-top: 14px;
+  padding: 11px 20px;
+  font-size: 14.5px;
+}
+
 /* Home hero — warm, personal, and sets the tone */
 .home-hero { margin-bottom: 28px; max-width: 72ch; }
 .home-eyebrow {
@@ -401,6 +433,31 @@ img { display: block; max-width: 100%; }
   position: absolute; inset: 0;
   pointer-events: none;
 }
+/* Transient toast that carries stage narration during detail-page
+   progression auto-play. Positioned just above the stage overlay. */
+.detail-stage-toast {
+  position: absolute;
+  left: 14px; right: 14px;
+  bottom: 118px; /* sits just above the stage overlay */
+  padding: 12px 16px;
+  background: rgba(14, 12, 10, 0.68);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  border: 1px solid rgba(255,255,255,0.14);
+  border-radius: 14px;
+  color: rgba(255,255,255,0.96);
+  font-size: 13.5px; line-height: 1.4;
+  opacity: 0;
+  transform: translateY(6px);
+  transition: opacity 260ms var(--ease), transform 260ms var(--ease);
+  pointer-events: none;
+  z-index: 3;
+}
+.detail-stage-toast.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
 /* Stage controls anchored to the image's bottom edge — always visible with the preview */
 .stage-overlay {
   position: absolute;
@@ -440,6 +497,35 @@ img { display: block; max-width: 100%; }
   min-width: 42px; text-align: right;
   font-variant-numeric: tabular-nums;
   font-size: 13px; font-weight: 500;
+}
+/* Watch-it-progress button inside the detail stage overlay — runs an
+   auto-sweep so the viewer sees the condition evolve without jumping
+   into live view. */
+.stage-play-btn {
+  width: 32px; height: 32px;
+  flex-shrink: 0;
+  display: grid; place-items: center;
+  background: rgba(255,255,255,0.14);
+  color: rgba(255,255,255,0.9);
+  border-radius: 100px;
+  position: relative;
+  transition: background var(--dur-fast) var(--ease), transform var(--dur-fast) var(--ease);
+}
+.stage-play-btn:hover { background: rgba(255,255,255,0.22); }
+.stage-play-btn:active { transform: scale(0.95); }
+.stage-play-btn .play-icon,
+.stage-play-btn .pause-icon { width: 14px; height: 14px; }
+.stage-play-btn.is-playing { background: #fff; color: #111; }
+.stage-play-btn.is-playing .play-icon { display: none; }
+.stage-play-btn.is-playing .pause-icon { display: block; }
+.stage-play-btn.is-playing::after {
+  content: '';
+  position: absolute; inset: -3px;
+  border-radius: inherit;
+  border: 2px solid rgba(255,255,255,0.45);
+  border-top-color: #fff;
+  animation: progressSpin 1.2s linear infinite;
+  pointer-events: none;
 }
 .slider-overlay {
   flex: none;
@@ -1752,6 +1838,10 @@ img { display: block; max-width: 100%; }
               <button data-stage="moderate">Moderate</button>
               <button data-stage="advanced">Advanced</button>
             </div>
+            <button class="stage-play-btn" id="detail-progress-btn" title="Watch it progress" aria-label="Watch it progress">
+              <svg class="play-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="7 4 20 12 7 20 7 4"/></svg>
+              <svg class="pause-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style="display:none"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>
+            </button>
             <div class="stage-value stage-value-overlay" id="stage-value">25%</div>
           </div>
           <input class="slider slider-overlay" type="range" min="0" max="100" value="25" id="stage-slider" aria-label="Severity">
@@ -2602,7 +2692,7 @@ function bindUI(){
   el('signin-email').addEventListener('keydown', e => { if (e.key === 'Enter') go('home'); });
 
   el('home-avatar').addEventListener('click', () => go('account'));
-  el('disease-back').addEventListener('click', () => back());
+  el('disease-back').addEventListener('click', () => { stopProgression({ silent:true }); back(); });
   el('disease-avatar').addEventListener('click', () => go('account'));
   el('env-back').addEventListener('click', () => back());
   el('env-avatar').addEventListener('click', () => go('account'));
@@ -2685,17 +2775,30 @@ function bindUI(){
   });
 
   // "Watch it progress" — the storytelling control. Press play and the
-  // slider auto-sweeps from 0 → 100% over ~16s, lingering at each of
-  // the three stage pins with a narration pop so the viewer can see
-  // what early, moderate, and advanced actually look like in sequence.
+  // slider auto-sweeps from 0 → 100%, lingering at each stage pin with
+  // narration. Available from both the detail preview and the live view
+  // so patients can watch the arc without having to open the camera.
   el('progress-btn').addEventListener('click', () => {
     if (state.progressRun) stopProgression();
-    else startProgression();
+    else startProgression('live');
   });
+  const detailProgressBtn = el('detail-progress-btn');
+  if (detailProgressBtn) {
+    detailProgressBtn.addEventListener('click', () => {
+      if (state.progressRun) stopProgression();
+      else startProgression('detail');
+    });
+  }
   // Any manual slider movement cancels auto-play — stay in sync with intent.
   el('live-slider').addEventListener('input', () => {
     if (state.progressRun) stopProgression({ silent: true });
   });
+  const stageSlider = el('stage-slider');
+  if (stageSlider) {
+    stageSlider.addEventListener('input', () => {
+      if (state.progressRun) stopProgression({ silent: true });
+    });
+  }
 
   // Overflow menu
   el('open-overflow').addEventListener('click', e => {
@@ -2955,53 +3058,62 @@ function stageName(v){
 // Narrated sweep from normal → early → moderate → advanced. Patients get
 // to watch, with words, how the disease actually unfolds over time. The
 // sequence linger-pauses at each stage long enough to read the narration.
-function startProgression(){
+//
+// `context` is 'live' or 'detail' — determines which stage overlay button
+// gets the is-playing treatment and whether to show the live narration
+// card (only used in live view). The sweep itself calls setStage(), which
+// already paints both detail-fx and live-fx-wrap as appropriate.
+function startProgression(context = 'live'){
   if (state.progressRun) return;
-  const btn = el('progress-btn');
-  if (btn) btn.classList.add('is-playing');
-  // Stop any manual compare-hold while playing.
+  const btnLive = el('progress-btn');
+  const btnDetail = el('detail-progress-btn');
+  if (context === 'live' && btnLive) btnLive.classList.add('is-playing');
+  if (context === 'detail' && btnDetail) btnDetail.classList.add('is-playing');
   state.compareHeld = false;
 
   // Choreography: start at Normal, then move to Early, Moderate, Advanced.
-  // Each keyframe has a value, a label for the stage chip, and whether to
-  // show a narration pop at that moment.
-  const d = currentDisease();
   const sequence = [
-    { v: 0,  hold: 1400, label: 'Normal',   narrate: false },
-    { v: 25, hold: 3800, label: 'Early',    narrate: 'early' },
-    { v: 55, hold: 3800, label: 'Moderate', narrate: 'moderate' },
-    { v: 90, hold: 4200, label: 'Advanced', narrate: 'advanced' },
+    { v: 0,  hold: 1200, label: 'Normal',   narrate: false },
+    { v: 25, hold: 3400, label: 'Early',    narrate: 'early' },
+    { v: 55, hold: 3400, label: 'Moderate', narrate: 'moderate' },
+    { v: 90, hold: 3800, label: 'Advanced', narrate: 'advanced' },
   ];
-  // Interpolate smoothly between keyframes with RAF so the slider actually
-  // slides rather than snaps. Stage-held periods render as static frames.
   let idx = 0;
-  const slider = el('live-slider');
-  const stageLabel = el('live-stage-value');
+  const liveSlider = el('live-slider');
+  const liveStageLabel = el('live-stage-value');
+  const detailSlider = el('stage-slider');
+  const detailStageValue = el('stage-value');
 
   const applyAt = (v) => {
+    // setStage updates detail-fx always and live-fx-wrap only when on live.
     setStage(v);
-    applyFxTo(el('live-fx-wrap'), state.diseaseId, v);
-    if (slider) slider.value = v;
-    if (stageLabel) stageLabel.textContent = stageName(v);
+    if (liveSlider) liveSlider.value = v;
+    if (detailSlider) detailSlider.value = v;
+    if (liveStageLabel) liveStageLabel.textContent = stageName(v);
+    if (detailStageValue) detailStageValue.textContent = Math.round(v) + '%';
+    // Mirror segmented control active state during the sweep.
+    const activeStage = v < 40 ? 'early' : v < 70 ? 'moderate' : 'advanced';
+    qsa('#stage-seg button').forEach(b => b.classList.toggle('is-active', b.dataset.stage === activeStage));
   };
 
   const narrate = (key) => {
     if (!key) return;
     const text = (NARRATIONS[state.diseaseId] || {})[key];
     if (!text) return;
-    const card = el('narration');
-    const txt = el('narration-text');
-    if (!card || !txt) return;
-    txt.textContent = text;
-    card.classList.add('is-visible');
+    if (context === 'live') {
+      const card = el('narration');
+      const txt = el('narration-text');
+      if (card && txt) { txt.textContent = text; card.classList.add('is-visible'); }
+    } else {
+      // Detail context: show a lightweight toast that doesn't require
+      // tapping away. Appears briefly over the preview at each stage.
+      showDetailStageToast(text);
+    }
   };
 
   const run = () => {
     if (!state.progressRun) return;
-    if (idx >= sequence.length) {
-      stopProgression();
-      return;
-    }
+    if (idx >= sequence.length) { stopProgression(); return; }
     const prev = idx === 0 ? { v: 0 } : sequence[idx - 1];
     const next = sequence[idx];
     const tweenDur = idx === 0 ? 0 : 900;
@@ -3018,10 +3130,7 @@ function startProgression(){
       } else {
         applyAt(next.v);
         narrate(next.narrate);
-        state.progressRun.timerId = setTimeout(() => {
-          idx++;
-          run();
-        }, next.hold);
+        state.progressRun.timerId = setTimeout(() => { idx++; run(); }, next.hold);
       }
     };
     if (tweenDur === 0) {
@@ -3033,7 +3142,7 @@ function startProgression(){
     }
   };
 
-  state.progressRun = { rafId: null, timerId: null };
+  state.progressRun = { rafId: null, timerId: null, context };
   run();
 }
 
@@ -3042,12 +3151,36 @@ function stopProgression({ silent = false } = {}){
   if (state.progressRun.rafId) cancelAnimationFrame(state.progressRun.rafId);
   if (state.progressRun.timerId) clearTimeout(state.progressRun.timerId);
   state.progressRun = null;
-  const btn = el('progress-btn');
-  if (btn) btn.classList.remove('is-playing');
+  const btnLive = el('progress-btn');
+  const btnDetail = el('detail-progress-btn');
+  if (btnLive) btnLive.classList.remove('is-playing');
+  if (btnDetail) btnDetail.classList.remove('is-playing');
   if (!silent) {
     const card = el('narration');
     if (card) card.classList.remove('is-visible');
+    hideDetailStageToast();
   }
+}
+
+// Short-lived toast over the detail preview that carries the stage
+// narration during progression auto-play. Non-dismissible — just fades
+// out and gets replaced by the next stage's text.
+function showDetailStageToast(text){
+  let toast = document.getElementById('detail-stage-toast');
+  if (!toast) {
+    toast = document.createElement('div');
+    toast.id = 'detail-stage-toast';
+    toast.className = 'detail-stage-toast';
+    const stage = document.querySelector('#disease .preview-stage');
+    if (stage) stage.appendChild(toast);
+    else return;
+  }
+  toast.textContent = text;
+  toast.classList.add('is-visible');
+}
+function hideDetailStageToast(){
+  const toast = document.getElementById('detail-stage-toast');
+  if (toast) toast.classList.remove('is-visible');
 }
 
 function updateDetailScene(){
@@ -3712,9 +3845,21 @@ function renderRecents(){
   const list = el('recents-list');
   const items = loadRecents();
   if (items.length === 0) {
-    list.innerHTML = `<div class="row no-border" style="justify-content:center; color:var(--ink-3); padding: 32px 20px;">
-      No sessions yet. Try one from the library.
+    // Welcoming empty state — tells the person what Recents is for and
+    // points them at the library with a real button rather than a sentence.
+    list.innerHTML = `<div class="empty-state">
+      <div class="empty-ico" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="9"/>
+          <polyline points="12 7 12 12 15 15"/>
+        </svg>
+      </div>
+      <div class="empty-title">No sessions yet</div>
+      <div class="empty-body">Every condition you try with the camera or in a scene lands here, so you can re-launch it in one tap.</div>
+      <button class="btn empty-cta" id="empty-browse">Browse the library</button>
     </div>`;
+    const browseBtn = el('empty-browse');
+    if (browseBtn) browseBtn.addEventListener('click', () => go('home'));
     return;
   }
   list.innerHTML = '';
