@@ -1,65 +1,28 @@
-# EDS Companion — Interactive Prototype
+# VisionAid: Eye Disease Simulator (web)
 
-A fully interactive web prototype of the Eye Disease Simulator (EDS) tablet companion app. Single-file HTML; drop it on any static host.
+Live: https://gps-taylor.github.io/eds-tablet/
 
-## Quick start — deploy to GitHub Pages
+Shows patients and families what an eye condition looks like from the inside, what treatment protects, and lets them take it home. Static site, no build step, no server, no patient data.
 
-1. Create a new public repo on GitHub (e.g. `eds-companion`).
-2. Add `index.html` to the repo root and commit.
-3. In the repo, go to **Settings → Pages**.
-4. Under **Source**, pick **Deploy from a branch**, branch **main**, folder **/ (root)**, and Save.
-5. Within ~60 seconds your prototype is live at `https://<your-username>.github.io/eds-companion/`.
+| File | What it does |
+|---|---|
+| `engine.js` | WebGL2 vision engine. One scene, two sets of eyes, one dividing line. |
+| `data.js` | Scenes, 15 conditions, wording, options, sources. **Edit copy and clinical settings here.** |
+| `app.js` | Screens, story player, take-home plan, quiz, practice tools. |
+| `app.css` | Visual system. |
+| `sw.js` | Works offline after the first visit. Change `V` when images change. |
 
-That's it. No build step, no dependencies, no bundler.
+## How the simulation works
+- **Focus** is calculated: dioptres × pupil size, using a depth map for every photo. Nearsighted blur affects far objects only; presbyopia affects near ones only.
+- **Field loss** follows the point of gaze and is filled in from the surroundings, not blacked out, in line with how patients describe it (Crabb 2013, Taylor 2018).
+- **Color** uses the Machado 2009 model. **Night lights** are drawn as light, so halos, streaks and ghosts behave.
+- Severity steps, "Two futures" and option pictures are design judgments, **not validated measurements or forecasts**.
 
-## What's in the prototype
+## Before clinical or commercial use
+Have a clinician and counsel review `data.js`: option descriptions, take-home actions, urgent-symptom wording and the futures curves.
 
-Nine screens with real transitions and persistent state:
+## Privacy
+Only display settings, practice name and phone, and usage counts are saved, on the device. A take-home link carries the condition, chosen actions and visit timing, with no patient identifiers. Camera video never leaves the device.
 
-- **Sign in** — Apple / Google / email-link style.
-- **Home** — six disease cards with live-rendered vision-effect preview thumbnails, filter chips, floating glass tab bar.
-- **Disease detail** — large live preview with stage slider + segmented control (Early / Moderate / Advanced). The preview updates as you drag.
-- **Environment picker** — horizontal scroll of seven environments (your room, classroom, driving, kitchen, grocery, reading, faces).
-- **Live experience** — full-bleed view with the vision effect composited over the scene, auto-hiding Liquid-Glass controls, stage slider, press-and-hold Compare button, environment switcher, overflow menu.
-- **Gaze calibration** — animated 9-dot sequence.
-- **Recents** — recently used disease + environment combos, stored in localStorage, with one-tap relaunch.
-- **Account** — practice info, linked headsets, branding.
-- **Settings** — toggles for narration, auto-hide, haptics, motion, gaze, display options. All persist to localStorage.
-
-## Real features, not clickable mockups
-
-- **Vision-effect engine** (SVG + CSS composite layers): AMD central scotoma with gentle center blur, glaucoma peripheral vignette, diabetic retinopathy with scattered blot overlays and drifting floaters, cataract with yellow-brown tint + glare bloom, retinitis pigmentosa with tight tunnel + desaturation, XLRS with central scotoma + spoke-wheel pattern. Intensity scales smoothly 0–100.
-- **Camera passthrough** — `getUserMedia` gets the rear-camera feed on supported devices; graceful fallback to a scene image if denied.
-- **Device motion panning** — iPad / tablet tilt pans the virtual environment (requires permission on iOS 13+); desktop falls back to drag-to-pan.
-- **Compare button** — press and hold to see normal vision; release to return to the simulated condition.
-- **Narration** — short scripted line per disease × stage.
-- **Keyboard shortcuts** — Arrow keys / Esc for nav, `C` to hold Compare in the live view.
-- **Dark mode** — tracks system preference automatically.
-
-## Known prototype caveats
-
-- Images load from Unsplash's CDN. If offline, scene imagery won't appear but the UI and effects still work.
-- iOS Safari requires a user-tap to grant device-orientation permission. The prototype requests it on first entry to the live view.
-- The "driving" environment uses a still image with Ken Burns–style panning. Swap for an mp4 by setting the environment `kind: 'video'` with a `src` and wiring `#live-video`.
-- Gaze tracking in the current build is a visual placeholder (the calibration flow runs, but scotomas don't yet follow the user's eyes). The hook is in place — swap in MediaPipe Iris or ARKit face tracking for the real version.
-
-## Design direction
-
-Follows Apple's current iPadOS language: Liquid-Glass floating controls, generous whitespace, SF Pro / Inter typography, a single teal accent (`#0E7C86`), landscape-first. Three taps from launch to live view.
-
-## File layout
-
-```
-.
-├── index.html    # the entire app
-└── README.md     # this file
-```
-
-That's by design — the whole prototype is a single self-contained HTML file for drop-anywhere hosting. If you want to split out CSS/JS later, the `<style>` and `<script>` blocks are clearly delimited.
-
-## Next steps
-
-- Swap Unsplash URLs for your own captured 360° images or short 4K video loops of real environments.
-- Wire real iris-tracking (MediaPipe or ARKit) into `startCamera()` + `applyFxTo()` so AMD / XLRS scotomas follow the user's gaze.
-- Add a waiting-room loop mode that auto-cycles conditions over environments.
-- Instrument sessions (which conditions, stages, environments) for the practice admin's dashboard.
+## Credits
+Photos from Unsplash (Unsplash License), some edited: Jelly Marketing, Vitaly Gariev, Hendrik Morkel, Clay Banks, National Cancer Institute, Diane Picchiottino, Jose Aragones, Maksat Artelbay, Olek Buzunov and others. Typeface: Atkinson Hyperlegible Next (Braille Institute, OFL). QR code: qrcode-generator (MIT). Depth maps: Depth Anything V2 Small (Apache 2.0).

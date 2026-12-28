@@ -1,0 +1,7 @@
+/* Page and code: network first, so updates arrive. Pictures and fonts: cache first, so an exam room works offline. */
+const V = 'va-2.0.0', CORE = ['./', 'app.css', 'app.js', 'engine.js', 'data.js', 'qrcode.js', 'fonts/atkinson-next.woff2'], S = ['family','face','street','night','phone','book','school','stairs','grocery','kitchen','snow','sky','dinner','couple'], T = ['cataract','glaucoma','amd','dr','dryeye','presbyopia','myopia','astigmatism','hyperopia','pvd','amblyopia','cvd','keratoconus','rp','xlrs','rx'];
+const ALL = CORE.concat(S.flatMap(s => [`img/${s}.webp`, `img/${s}-d.webp`, `img/${s}-s.webp`]), T.map(t => `img/t-${t}.webp`));
+self.addEventListener('install', e => { e.waitUntil(caches.open(V).then(c => Promise.all(ALL.map(u => c.add(u).catch(() => {})))).then(() => self.skipWaiting())); });
+self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x !== V && x.startsWith('va-')).map(x => caches.delete(x)))).then(() => self.clients.claim())); });
+self.addEventListener('fetch', e => { const u = new URL(e.request.url); if (e.request.method !== 'GET' || u.origin !== location.origin) return; const put = r => { if (r.ok) { const c = r.clone(); caches.open(V).then(k => k.put(e.request, c)); } return r; };
+  if (/\.(webp|woff2|png|jpg)$/.test(u.pathname)) e.respondWith(caches.match(e.request).then(m => m || fetch(e.request).then(put))); else e.respondWith(fetch(e.request).then(put).catch(() => caches.match(e.request, { ignoreSearch: true }).then(m => m || caches.match('./')))); });
