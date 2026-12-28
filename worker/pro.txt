@@ -1,0 +1,86 @@
+/* Clinic content: two futures and treatment comparisons. Served only to subscribed practices by worker/index.js. */
+(function () {
+const fx = window.DATA.fx;
+window.DATA.addPro({
+amd: {
+  futures: { years: 5, variant: 'wet', w: ['Injections on schedule', y => .3 + y * .08, 'Treatment started early holds the line for many people.'], n: ['Injections missed', y => .3 + y * .66, 'Leaking vessels scar the center of sight.'] },
+  optT: 'What can be done', optScenes: ['face', 'book', 'family'], optNow: ['Late stage, no treatment', () => fx.amd(1, 'wet')],
+  options: [
+    { n: 'Injections, on schedule', g: 'For wet AMD. Quiets the leaking vessels.', up: 'Best chance to keep reading vision', dn: 'Regular visits, for the long run', p: () => fx.amd(.34, 'wet') },
+    { n: 'AREDS2 vitamins', g: 'For intermediate dry AMD.', up: 'About 25% lower risk of advanced AMD', dn: 'Does not help early AMD or restore sight', p: () => fx.amd(.42, 'dry') },
+    { n: 'Looking around the blur', g: 'Low-vision training: use the sight beside the gap.', up: 'Faces and print, found again', dn: 'Takes practice', p: () => fx.amd(.9, 'dry'), gaze: [.56, .62] } ]
+},
+dr: {
+  futures: { years: 7, w: ['Found early, treated', y => .16 + y * .1, 'Sight can be protected when it is caught in time.'], n: ['Exams skipped', y => .16 + y * .84, 'New, fragile vessels grow. Then they bleed.'] },
+  optT: 'What treatment protects', optScenes: ['kitchen', 'book', 'grocery'], optNow: ['Severe, untreated', () => fx.dr(1)],
+  options: [
+    { n: 'Injections', g: 'Reduce swelling and shrink fragile vessels.', up: 'Can improve reading vision', dn: 'Repeat visits; missed visits carry risk', p: () => fx.dr(.22) },
+    { n: 'Laser', g: 'Seals leaks and prevents bleeding.', up: 'Lasting effect from few sessions', dn: 'Can reduce side and night vision', p: () => ({ ...fx.dr(.26), night: .35 }) },
+    { n: 'Sugar and pressure in range', g: 'The treatment that happens at home.', up: 'Slows damage in every small vessel', dn: 'Every day counts', p: () => fx.dr(.14) } ]
+},
+dryeye: {
+  futures: { years: 3, w: ['Daily care', y => .5 - y * .36, 'Steady care brings back longer clear spells.'], n: ['Left alone', y => .5 + y * .4, 'Lid glands can shrink, and they don’t grow back.'] },
+  optT: 'Build your care plan', optScenes: ['phone', 'night', 'book'], optNow: ['Today, no treatment', t => fx.dryeye(Math.max(.6, t))],
+  options: [
+    { n: 'Artificial tears', g: 'Relief for an hour or so at a time.', up: 'Easy, no prescription', dn: 'Doesn’t treat the cause', p: () => fx.dryeye(.32) },
+    { n: 'Warm compress and lid care', g: 'Melts the oil that keeps tears in place.', up: 'Treats the usual cause at home', dn: 'Only works if you keep going', p: () => ({ acc: 4, tear: .3 }) },
+    { n: 'Prescription drops', g: 'Calm the inflammation behind it.', up: 'Longer clear spells', dn: 'Can take weeks to months; may sting', p: () => ({ acc: 4, tear: .2 }) },
+    { n: 'In-office treatment', g: 'Heat for the oil glands, or tiny plugs that keep tears in.', up: 'Goes further than home care', dn: 'May need repeating; often not covered', p: () => ({ acc: 4, tear: .15 }) } ]
+},
+presbyopia: {
+  optT: 'Ways to read again', optScenes: ['phone', 'book', 'night'], optNow: ['No glasses', t => fx.presbyopia(Math.max(.6, t))],
+  options: [
+    { n: 'Progressive glasses', g: 'Far through the top, near through the bottom.', up: 'One pair for everything', dn: 'A week or two to get used to', p: () => ({ acc: 3 }) },
+    { n: 'Reading glasses', g: 'Sharp up close. Look up and the distance blurs.', up: 'Simple and low cost', dn: 'On, off, on, off', p: () => ({ acc: .35, sph: -2.25 }) },
+    { n: 'Multifocal contacts', g: 'Near and far without frames.', up: 'Freedom from glasses', dn: 'Slightly softer, some glow at night', p: () => ({ acc: 2.4, rings: .35, fade: .14 }) } ]
+},
+myopia: {
+  futures: { years: 8, scene: 'school', w: ['With myopia control', y => ({ p: { sph: -(1 + y * 2), acc: 8 } }), 'Growth slows. A milder prescription for life.'], n: ['Glasses only', y => ({ p: { sph: -(1 + y * 4), acc: 8 } }), 'Glasses sharpen the board. They don’t slow the eye.'], note: 'Your child’s sight without glasses, from about −1.00. How much treatment slows growth varies, and long-term benefit is still being studied.' },
+  optT: 'Slowing it down', optScenes: ['school', 'street', 'night'], optNow: ['Age 16, glasses only: about −5.00', () => ({ sph: -5, acc: 8 })],
+  options: [
+    { n: 'Myopia-control glasses', g: 'Look ordinary. Special optics at the edge.', up: 'Easiest place to start', dn: 'Must be worn all day', p: () => ({ sph: -3, acc: 8 }) },
+    { n: 'Daytime control contacts', g: 'Soft lenses, new pair every day.', up: 'Good for sport', dn: 'Small infection risk; careful hands', p: () => ({ sph: -3, acc: 8 }) },
+    { n: 'Overnight lenses', g: 'Worn asleep. Clear days without glasses.', up: 'Glasses-free days', dn: 'Infection risk; strict cleaning', p: () => ({ sph: -3, acc: 8 }) },
+    { n: 'Low-dose atropine drops', g: 'One drop at bedtime.', up: 'Nothing to wear', dn: 'Results vary by dose; still needs glasses', p: () => ({ sph: -3.4, acc: 8 }) } ]
+},
+astigmatism: {
+  optT: 'Sharpen it up', optScenes: ['night', 'school', 'phone'], optNow: ['No correction', t => fx.astigmatism(Math.max(.5, t), 'with')],
+  options: [
+    { n: 'Glasses with cylinder', g: 'The simplest full fix.', up: 'Crisp, easy to update', dn: 'New strong lenses can feel tilted at first', p: () => ({ acc: 6 }) },
+    { n: 'Toric contacts', g: 'Weighted to sit the right way up.', up: 'Wide view, no frames', dn: 'Can blur briefly if they rotate', p: () => ({ acc: 6, cyl: -.4, sph: .2, axis: 180 }) },
+    { n: 'Round contacts, no toric', g: 'Fixes near or far sight, not the astigmatism.', up: 'Cheaper', dn: 'Streaks stay', p: t => ({ ...fx.astigmatism(Math.max(.5, t), 'with') }) } ]
+},
+hyperopia: {
+  optT: 'Take the strain off', optScenes: ['phone', 'book', 'school'], optNow: ['No glasses', t => fx.hyperopia(Math.max(.4, t))],
+  options: [
+    { n: 'Glasses', g: 'Do the focusing for you.', up: 'Clear without effort', dn: 'May feel odd at first', p: () => ({ acc: 6 }) },
+    { n: 'Contact lenses', g: 'The same help without frames.', up: 'Wide, natural view', dn: 'Daily care', p: () => ({ acc: 6 }) } ]
+},
+pvd: {
+  futures: { years: 2, unit: 'weeks', span: 6, w: ['Checked the same day', y => ({ p: { acc: 4, float: .95 - y * .55, flash: Math.max(0, .5 - y * 1.6) } }), 'A tear can often be sealed in the office before it spreads.'], n: ['Tear not found', y => .42 + y * .58, 'Fluid slips behind the retina and lifts it away.'] }
+},
+amblyopia: {
+  futures: { years: 1, unit: 'months', span: 12, w: ['Patching done', y => .62 - y * .5, 'The brain learns to use the eye again.'], n: ['Patching skipped', y => .62 + y * .08, 'The window narrows with age.'] },
+  optT: 'Waking the eye up', optScenes: ['school', 'book', 'face'], optNow: ['Weaker eye, untreated', () => fx.amblyopia(.66)],
+  options: [
+    { n: 'Glasses alone', g: 'The first step for many children.', up: 'Sometimes enough', dn: 'Many still need more', p: () => fx.amblyopia(.4) },
+    { n: 'Patching', g: 'Covers the strong eye for a few hours a day.', up: 'Proven, no medicine', dn: 'Takes family teamwork', p: () => fx.amblyopia(.12) },
+    { n: 'Atropine drops', g: 'Blur the strong eye instead of covering it.', up: 'Works about as well as patching', dn: 'Light sensitivity in that eye', p: () => fx.amblyopia(.14) } ]
+},
+keratoconus: {
+  futures: { years: 5, w: ['Crosslinked early', y => .3 + y * .03, 'The cornea is stiffened to hold its shape.'], n: ['Left alone', y => .3 + y * .6, 'In young people it often keeps getting steeper.'] },
+  optT: 'Hold it, then sharpen it', optScenes: ['night', 'phone', 'face'], optNow: ['Progressed, untreated', () => fx.keratoconus(.9)],
+  options: [
+    { n: 'Crosslinking', g: 'Light and vitamin drops stiffen the cornea.', up: 'Stops or slows it for most', dn: 'Sore for days; protects more than it improves', p: () => fx.keratoconus(.3) },
+    { n: 'Scleral lenses', g: 'A smooth dome over the uneven surface.', up: 'Often the sharpest vision', dn: 'Takes learning and daily care', p: () => ({ acc: 8, ghost: .05, star: .08 }) },
+    { n: 'Glasses only', g: 'Can’t follow an uneven surface.', up: 'Fine very early on', dn: 'Ghosts stay', p: () => ({ ...fx.keratoconus(.72), sph: 0, cyl: 0 }) } ]
+},
+rp: {
+  optT: 'Living well with it', optScenes: ['dinner', 'stairs', 'family'], optNow: ['Without support', () => fx.rp(.72)],
+  options: [
+    { n: 'More light', g: 'Bright, even lighting at home.', up: 'Often helps right away', dn: 'Doesn’t change the disease', p: () => ({ ...fx.rp(.72), night: .12, fade: .08 }) },
+    { n: 'Scanning training', g: 'Learn to sweep the scene and build the whole picture.', up: 'Fewer trips and bumps', dn: 'Takes practice', p: () => fx.rp(.72), gaze: 'scan' },
+    { n: 'Gene therapy', g: 'Approved for one gene, RPE65. Others are in trials.', up: 'Can improve sight in dim light', dn: 'Only for people with that gene', p: () => fx.rp(.42) } ]
+}
+});
+})();
