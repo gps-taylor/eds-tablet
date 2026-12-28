@@ -40,8 +40,8 @@ const glasses = () => ({ acc: Math.max(4, acc(S.rx.age)) });
 /* Decide what is on each side of the line, from the current tab */
 function paint(now) {
   if (!eng || !S || story) return; const c = S.c; let A = CLEAR, B, a = 'Healthy', b = c.name;
-  if (S.tab === 'futures' && c.futures) { const f = c.futures; A = resolve(f.w[1](S.y), f.variant || vkey()); B = resolve(f.n[1](S.y), f.variant || vkey()); a = f.w[0]; b = f.n[0]; }
-  else if (S.tab === 'options' && c.options) { const o = c.options[S.o], n = S.vs < 0 ? null : c.options[S.vs]; A = o.p(S.t); B = n ? n.p(S.t) : c.optNow[1](S.t); a = o.n; b = n ? n.n : c.optNow[0]; }
+  if (S.tab === 'futures' && c.futures && !lockd()) { const f = c.futures; A = resolve(f.w[1](S.y), f.variant || vkey()); B = resolve(f.n[1](S.y), f.variant || vkey()); a = f.w[0]; b = f.n[0]; }
+  else if (S.tab === 'options' && c.options && !lockd()) { const o = c.options[S.o], n = S.vs < 0 ? null : c.options[S.vs]; A = o.p(S.t); B = n ? n.p(S.t) : c.optNow[1](S.t); a = o.n; b = n ? n.n : c.optNow[0]; }
   else if (c.id === 'rx') { A = glasses(); B = rxFx(); a = 'With glasses'; b = 'Without'; }
   else { B = sevFx(S.t); const s = c.stages[stageOf(S.t)]; b = c.id === 'myopia' || c.id === 'hyperopia' || c.id === 'astigmatism' ? s[0] + ' D' : c.id === 'presbyopia' || c.id === 'pvd' ? s[0] : `${s[0]} ${c.short && c.id !== 'xlrs' ? '' : ''}`.trim() + ' stage'; if (c.id === 'cvd' || c.id === 'amblyopia' || c.id === 'dryeye') b = s[0]; if (c.id === 'amblyopia') a = 'Stronger eye'; }
   if (S.cam && a === 'Healthy') a = 'Your camera';
@@ -95,9 +95,9 @@ function dock() {
   const d = $('#dock'); if (!S) { d.innerHTML = ''; return; } const c = S.c;
   if (story) { d.innerHTML = `<p class="cap" aria-live="polite">${esc(c.story[story.i][2])}</p><div class="storyrow"><button class="play" data-act="pausestory" aria-label="${story.on ? 'Pause' : 'Play'}">${svg(story.on ? 'pause' : 'play')}</button><div class="dots" aria-hidden="true">${c.story.map((_, i) => `<b class="${i <= story.i ? 'on' : ''}"></b>`).join('')}</div><button class="ic" data-act="prevbeat" aria-label="Previous">${svg('back')}</button><button class="ic" data-act="nextbeat" aria-label="Next">${svg('next')}</button></div>`; return; }
   if (S.tab === 'quiz') { d.innerHTML = ''; return; }
-  if (S.tab === 'futures' && c.futures) { d.innerHTML = `<div class="yrs"><button class="play" data-act="playyears" aria-label="Play the years">${svg(playT ? 'pause' : 'play')}</button><input type="range" id="yr" min="0" max="1" step=".01" value="${S.y}" aria-label="Time" aria-valuetext="${unitTxt(c.futures)}"><output id="yro">${unitTxt(c.futures)}</output></div>`; fill($('#yr')); return; }
-  if (S.tab === 'options' && c.options) { d.innerHTML = chips(c.optScenes || c.scenes); return; }
-  const list = c.scenes; if (c.id === 'rx' || S.tab === 'plan') { d.innerHTML = chips(list); return; }
+  if (S.tab === 'futures' && c.futures && !lockd()) { d.innerHTML = `<div class="yrs"><button class="play" data-act="playyears" aria-label="Play the years">${svg(playT ? 'pause' : 'play')}</button><input type="range" id="yr" min="0" max="1" step=".01" value="${S.y}" aria-label="Time" aria-valuetext="${unitTxt(c.futures)}"><output id="yro">${unitTxt(c.futures)}</output></div>`; fill($('#yr')); return; }
+  if (S.tab === 'options' && c.options && !lockd()) { d.innerHTML = chips(c.optScenes || c.scenes); return; }
+  const list = c.scenes; if (c.id === 'rx' || (S.tab === 'plan' && !lockd())) { d.innerHTML = chips(list); return; }
   const st = stageOf(S.t); d.innerHTML = `${chips(list)}<div class="sev"><input type="range" id="sv" min="0" max="1" step=".01" value="${S.t}" aria-label="How far along" aria-valuetext="${esc(c.stages[st][0])}"><div class="marks">${c.stages.map((s, i) => `<button data-stop="${i}" aria-pressed="${i === st}">${esc(s[0])}</button>`).join('')}</div></div>`; fill($('#sv'));
 }
 
