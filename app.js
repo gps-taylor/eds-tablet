@@ -74,7 +74,7 @@ async function beat(i) {
   const n = i + 1; if (n < B.length && !my.live) eng.load(SCENES[B[n][1]]).catch(() => {}); if (my.on) my.kill = say(txt, () => { if (story === my && my.on) beat(i + 1); });
 }
 function toggleStory() { if (!story) return; story.on = !story.on; if (story.on) beat(story.i); else { story.kill && story.kill(); dock(); } }
-function endStory(done) { if (!story) return; story.kill && story.kill(); const loop = story.loop; story = null; wake(false); document.body.classList.remove('full'); eng.setReveal(false); eng.tZoom = 1; if (loop) return go('#/practice'); S.tab = S.tabs[0][0] === 'story' && done ? S.tabs[1][0] : S.tab === 'story' ? 'story' : S.tab; S.t = S.t || STOPS[1]; stage(); }
+function endStory(done) { if (!story) return; story.kill && story.kill(); const loop = story.loop; story = null; wake(false); document.body.classList.remove('full'); eng.setReveal(false); eng.tZoom = 1; if (loop) return go('#/practice'); S.tab = S.tabs[0][0] === 'story' && done ? S.tabs[1][0] : S.tab === 'story' ? 'story' : S.tab; S.moved = false; stage(); wipe(restWipe()); if (!S.cam && !S.c.scenes.includes(S.scene)) scene(S.c.scenes[0]); }
 const LOOP = ['glaucoma', 'cataract', 'amd', 'dr', 'dryeye', 'myopia'];
 function nextLoop() { const k = LOOP[(LOOP.indexOf(S.c.id) + 1) % LOOP.length]; S.c = D.by(k); S.v = null; S.scene = S.c.story[0][1]; story.i = -1; over(); beat(0); }
 
@@ -170,7 +170,7 @@ function welcome() {
   $('#panel').innerHTML = `<div class="pad"><span class="mark" aria-label="VisionAid">Vision<i>Aid</i></span><div id="hi" aria-live="polite"><h1>This is glaucoma. Where is the child?</h1><p class="line1" style="margin-top:10px">Drag the line to find out.</p></div><h2 id="wq">Who’s looking?</h2><div class="doors" role="group" aria-labelledby="wq"><button class="door pri" data-who="doc">I’m with a patient${svg('next')}</button><button class="door" data-who="me">These are my eyes${svg('next')}</button><button class="door" data-who="love">Someone I love${svg('next')}</button><button class="door" data-who="study">I’m studying${svg('next')}</button></div></div>`;
   wipe(.0, true); scene('street', true).then(() => { if (!S || !S.hello || !eng) return; eng.set(CLEAR, fx.glaucoma(.86), true); $('#tagA').textContent = 'Healthy'; $('#tagB').textContent = 'Glaucoma'; setTimeout(() => S && S.hello && !S.moved && wipe(.36), 500); });
 }
-function helloCheck() { if (S && S.hello && !S.found && eng.src) { const p = eng.toScreen([.63, .8]); if (eng.tWipe > p[0]) { S.found = true; $('#hi').innerHTML = '<h1>There. In front of you the whole time.</h1><p class="line1" style="margin-top:10px">Glaucoma hides things without telling you. Seeing it is what makes people act.</p>'; } } }
+function helloCheck() { if (S && S.hello && !S.found && eng.src) { const p = eng.toScreen([.63, .8]); if (eng.tWipe > p[0]) { S.found = true; $('#hi').innerHTML = '<h1>There. In front of you the whole time.</h1><p class="line1" style="margin-top:10px">Glaucoma hides things without telling you. That’s why the drops matter, even when you feel fine.</p>'; } } }
 
 /* ---- practice ---- */
 function practice() {
