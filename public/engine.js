@@ -192,6 +192,7 @@ class VisionEngine {
     this.wipe = 0; this.tWipe = 0; this.gaze = [.5, .5]; this.tGaze = null; this.tilt = [0, 0]; this.tTilt = [0, 0]; this.fl = [0, 0]; this.fv = [0, 0]; this.lastG = [.5, .5];
     this.reveal = 0; this.tReveal = 0; this.pan = [0, 0]; this.zoom = 1; this.tZoom = 1; this.taps = 40; this.scale = 1; this.t0 = performance.now(); this.dirty = true; this.camDist = .4; this.still = false; this.slow = 0;
     this.build(); canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); this.lost = true; }); canvas.addEventListener('webglcontextrestored', () => { this.lost = false; this.build(); for (const s of this.scenes.values()) this.upload(s); this.dirty = true; });
+    ['pageshow', 'focus', 'visibilitychange', 'orientationchange'].forEach(e => addEventListener(e, () => { this.dirty = true; }));
     const loop = t => { this.tick(t); requestAnimationFrame(loop); }; requestAnimationFrame(loop);
   }
   build() {
@@ -238,7 +239,8 @@ class VisionEngine {
     if (this.animated()) { mv = 1; const time = t / 1000; for (let i = 0; i < 2; i++) { const dg = this.gaze[i] - this.lastG[i]; this.fv[i] += -dg * 5.5 - this.fl[i] * 5 * dt - this.fv[i] * 2.1 * dt; this.fl[i] += this.fv[i] * dt; } this.drift = [Math.sin(time * .23) * .02 + Math.sin(time * .61) * .006, Math.sin(time * .17 + 1) * .022]; }
     this.lastG = this.gaze.slice();
     if (this.cam) { mv = 1; if (this.cam.readyState >= 2 && this.cam.videoWidth) { this.camS.w = this.cam.videoWidth; this.camS.h = this.cam.videoHeight; const gl = this.gl; gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, this.camT); gl.texImage2D(gl.TEXTURE_2D, 0, gl.SRGB8_ALPHA8, gl.RGBA, gl.UNSIGNED_BYTE, this.cam); gl.generateMipmap(gl.TEXTURE_2D); this.camOK = 1; } else if (!this.camOK) return; }
-    if (mv || this.dirty) { this.dirty = false; this.draw(this.src, this.A, this.B, this.wipe, this.c.width, this.c.height, t); if (dt > .034) { if (++this.slow > 24 && this.scale > .55) { this.scale *= .84; this.taps = Math.max(24, this.taps - 6); this.slow = 0; } } else this.slow = Math.max(0, this.slow - .5); }
+    /* Safari can drop a lone frame, so repeat the last one briefly after things settle */
+    if (mv || this.dirty) this.hold = t + 700; if (mv || this.dirty || t < (this.hold || 0)) { this.dirty = false; this.draw(this.src, this.A, this.B, this.wipe, this.c.width, this.c.height, t); if (dt > .034) { if (++this.slow > 24 && this.scale > .55) { this.scale *= .84; this.taps = Math.max(24, this.taps - 6); this.slow = 0; } } else this.slow = Math.max(0, this.slow - .5); }
     if (this.onframe) this.onframe();
   }
   draw(s, A, B, wipe, w, h, t) {
