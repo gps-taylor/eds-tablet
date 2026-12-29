@@ -190,7 +190,7 @@ class VisionEngine {
     this.c = canvas; const gl = this.gl = canvas.getContext('webgl2', { alpha: false, antialias: false, powerPreference: 'high-performance' });
     if (!gl) throw new Error('webgl2'); this.k = {}; this.scenes = new Map(); this.A = vec(); this.B = vec(); this.tA = vec(); this.tB = vec();
     this.wipe = 0; this.tWipe = 0; this.gaze = [.5, .5]; this.tGaze = null; this.tilt = [0, 0]; this.tTilt = [0, 0]; this.fl = [0, 0]; this.fv = [0, 0]; this.lastG = [.5, .5];
-    this.reveal = 0; this.tReveal = 0; this.pan = [0, 0]; this.zoom = 1; this.tZoom = 1; this.taps = 40; this.scale = 1; this.t0 = performance.now(); this.dirty = true; this.camDist = .4; this.still = false; this.slow = 0;
+    this.reveal = 0; this.tReveal = 0; this.pan = [0, 0]; this.zoom = 1; this.tZoom = 1; this.taps = 40; this.look = 0; this.tLook = 0; this.quick = false; this.scale = 1; this.t0 = performance.now(); this.dirty = true; this.camDist = .4; this.still = false; this.slow = 0;
     this.build(); canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); this.lost = true; }); canvas.addEventListener('webglcontextrestored', () => { this.lost = false; this.build(); for (const s of this.scenes.values()) this.upload(s); this.dirty = true; });
     ['pageshow', 'focus', 'visibilitychange', 'orientationchange'].forEach(e => addEventListener(e, () => { this.dirty = true; }));
     const loop = t => { this.tick(t); requestAnimationFrame(loop); }; requestAnimationFrame(loop);
@@ -215,16 +215,18 @@ class VisionEngine {
     gl.activeTexture(gl.TEXTURE1); s.d = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, s.d); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, s.dimg); this.par(false);
   }
   par(m) { const gl = this.gl; gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.MIRRORED_REPEAT); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.MIRRORED_REPEAT); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, m ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR); }
-  use(id) { this.stopCam(); this.s = this.scenes.get(id); this.pan = [0, 0]; this.zoom = this.tZoom = 1; this.setGaze(null, true); this.dirty = true; }
-  useCam(video) { const gl = this.gl; this.cam = video; this.camS = { id: 'camera', w: video.videoWidth, h: video.videoHeight, fov: 58, gaze: [.5, .5], near: 0, far: 0 }; if (!this.camT) this.camT = gl.createTexture(); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, this.camT); this.par(true); this.camOK = 0; this.pan = [0, 0]; this.zoom = this.tZoom = 1; this.setGaze(null, true); }
+  use(id) { this.stopCam(); this.s = this.scenes.get(id); this.pan = [0, 0]; this.zoom = this.tZoom = 1; this.look = this.tLook = 0; this.setGaze(null, true); this.dirty = true; }
+  useCam(video) { const gl = this.gl; this.cam = video; this.camS = { id: 'camera', w: video.videoWidth, h: video.videoHeight, fov: 58, gaze: [.5, .5], near: 0, far: 0 }; if (!this.camT) this.camT = gl.createTexture(); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, this.camT); this.par(true); this.camOK = 0; this.look = this.tLook = 0; this.pan = [0, 0]; this.zoom = this.tZoom = 1; this.setGaze(null, true); }
   stopCam() { if (this.cam) { try { this.cam.srcObject && this.cam.srcObject.getTracks().forEach(t => t.stop()); } catch (e) {} this.cam = null; this.dirty = true; } }
   get src() { return this.cam ? this.camS : this.s; }
   set(a, b, now) { if (a) this.tA = vec(a); if (b) this.tB = vec(b); if (now) { this.A = this.tA.slice(); this.B = this.tB.slice(); } this.dirty = true; }
   setWipe(w, now) { this.tWipe = w; if (now) this.wipe = w; this.dirty = true; }
   setGaze(g, now) { this.tGaze = g; if (now && this.src) { this.gaze = (g || this.src.gaze).slice(); this.lastG = this.gaze.slice(); } this.dirty = true; }
+  lookAt(g) { this.tLook = 1; this.setGaze([Math.max(.03, Math.min(.97, g[0])), Math.max(.04, Math.min(.96, g[1]))]); }
+  lookOff() { this.tLook = 0; this.setGaze(null); }
   setReveal(v) { this.tReveal = v ? 1 : 0; this.dirty = true; }
   crop(s, w, h) {               // cover-fit around the scene's focal point, plus pan and zoom
-    const ar = (s.w / s.h) / (w / h), z = this.zoom; let cw = ar > 1 ? 1 / ar : 1, ch = ar > 1 ? 1 : ar; cw /= z; ch /= z; const f = s.focus || s.gaze || [.5, .5];
+    const ar = (s.w / s.h) / (w / h), k = this.look; let cw = ar > 1 ? 1 / ar : 1, ch = ar > 1 ? 1 : ar; /* looking around: step closer and keep the eye near the middle, so the world moves and the symptom stays with the gaze */ const z = this.zoom * (1 + k * (Math.max(1.2, Math.min(1.7, Math.max(cw / .62, ch / .72))) - 1)); cw /= z; ch /= z; const f0 = s.focus || s.gaze || [.5, .5], f = [f0[0] + (this.gaze[0] - f0[0]) * k, f0[1] + (this.gaze[1] - f0[1]) * k];
     const cx = Math.min(1 - cw / 2, Math.max(cw / 2, f[0] + this.pan[0])), cy = Math.min(1 - ch / 2, Math.max(ch / 2, f[1] + this.pan[1])); return [cx - cw / 2, cy - ch / 2, cw, ch];
   }
   toImage(x, y) { const s = this.src; if (!s) return [.5, .5]; const c = this.crop(s, this.c.width, this.c.height); return [c[0] + x * c[2], c[1] + y * c[3]]; }
@@ -235,7 +237,7 @@ class VisionEngine {
     if (this.lost || this.paused || document.hidden || !this.src || !(this.cam || this.s.t)) { this.lt = t; return; } const dt = Math.min(.05, (t - (this.lt || t)) / 1000); this.lt = t; if (!this.resize()) return;
     const k = 1 - Math.exp(-dt * 7), kf = 1 - Math.exp(-dt * 16); let mv = 0; const go = (a, b, q) => { const d = b - a; if (Math.abs(d) > 1e-4) { mv = 1; return a + d * q; } return b; };
     for (let i = 0; i < KEYS.length; i++) { this.A[i] = go(this.A[i], this.tA[i], k); this.B[i] = go(this.B[i], this.tB[i], k); } const T = KEYS.indexOf('cvdT'); this.A[T] = this.tA[T]; this.B[T] = this.tB[T];
-    this.wipe = go(this.wipe, this.tWipe, kf); this.reveal = go(this.reveal, this.tReveal, k); this.zoom = go(this.zoom, this.tZoom, kf * .7); const g = this.tGaze || this.src.gaze || [.5, .5]; for (let i = 0; i < 2; i++) { this.gaze[i] = go(this.gaze[i], g[i], kf * .75); this.tilt[i] = go(this.tilt[i], this.still ? 0 : this.tTilt[i], k * .6); }
+    this.wipe = go(this.wipe, this.tWipe, kf); this.reveal = go(this.reveal, this.tReveal, k); this.zoom = go(this.zoom, this.tZoom, kf * .7); this.look = go(this.look, this.tLook, k * .8); const g = this.tGaze || this.src.gaze || [.5, .5]; for (let i = 0; i < 2; i++) { this.gaze[i] = go(this.gaze[i], g[i], this.quick ? 1 - Math.exp(-dt * 34) : k * 1.1); const g0 = (this.src.gaze || [.5, .5])[i]; /* near things slide past far ones */ this.tilt[i] = go(this.tilt[i], this.still ? 0 : this.tTilt[i] + this.look * Math.max(-.016, Math.min(.016, (this.gaze[i] - g0) * .045)), kf * .8); }
     if (this.animated()) { mv = 1; const time = t / 1000; for (let i = 0; i < 2; i++) { const dg = this.gaze[i] - this.lastG[i]; this.fv[i] += -dg * 5.5 - this.fl[i] * 5 * dt - this.fv[i] * 2.1 * dt; this.fl[i] += this.fv[i] * dt; } this.drift = [Math.sin(time * .23) * .02 + Math.sin(time * .61) * .006, Math.sin(time * .17 + 1) * .022]; }
     this.lastG = this.gaze.slice();
     if (this.cam) { mv = 1; if (this.cam.readyState >= 2 && this.cam.videoWidth) { this.camS.w = this.cam.videoWidth; this.camS.h = this.cam.videoHeight; const gl = this.gl; gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, this.camT); gl.texImage2D(gl.TEXTURE_2D, 0, gl.SRGB8_ALPHA8, gl.RGBA, gl.UNSIGNED_BYTE, this.cam); gl.generateMipmap(gl.TEXTURE_2D); this.camOK = 1; } else if (!this.camOK) return; }

@@ -25,7 +25,8 @@ p{text-wrap:pretty}.soft{color:var(--ink2)}.small{font-size:.94rem}
 /* layout */
 #app{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) clamp(370px,34vw,480px)}
 #eye{position:relative;min-width:0;min-height:0;display:flex;flex-direction:column;background:#0e1820;view-transition-name:eye}
-#pic{flex:1;min-height:0;position:relative;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;cursor:crosshair}
+#pic{flex:1;min-height:0;position:relative;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
+#pic:active{cursor:grabbing}
 #gl,#fade{position:absolute;inset:0;width:100%;height:100%;display:block}#fade{pointer-events:none;opacity:0}
 #panel{min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;background:var(--card);outline:0;display:flex;flex-direction:column}
 [data-view=pick] #eye,[data-view=practice] #eye{display:none}[data-view=pick] #app,[data-view=practice] #app{grid-template-columns:1fr}[data-view=pick] #panel,[data-view=practice] #panel{background:var(--paper)}
@@ -38,6 +39,7 @@ body.full #app{grid-template-columns:1fr;grid-template-rows:1fr}body.full #panel
 #wipe{position:absolute;top:0;bottom:0;left:50%;width:64px;margin-left:-32px;cursor:ew-resize;z-index:4;touch-action:none;outline:0}#wipe .line{position:absolute;left:50%;top:0;bottom:0;width:3px;margin-left:-1.5px;background:var(--sig);box-shadow:0 0 0 1px #0e182080}
 #wipe .grip{position:absolute;left:50%;top:70%;width:60px;height:60px;margin:-30px;border-radius:50%;background:var(--sig);color:var(--sig-ink);display:grid;place-items:center;box-shadow:0 0 0 2px #0e182066,0 6px 20px #0008;transition:transform .15s}#wipe:active .grip{transform:scale(1.1)}#wipe:focus-visible .grip{outline:4px solid #fff;outline-offset:2px}#wipe .grip svg{width:30px;height:30px}
 #ring{position:absolute;width:64px;height:64px;margin:-32px;border-radius:50%;border:3px solid var(--sig);box-shadow:0 0 0 1.5px #0e182099,inset 0 0 0 1.5px #0e182066;pointer-events:none;opacity:0;transition:opacity .25s;z-index:3}#ring.on{opacity:1}
+#recenter{position:absolute;left:50%;top:calc(16px + env(safe-area-inset-top));transform:translateX(-50%);z-index:5;min-height:46px;padding:0 18px;border-radius:14px;background:#0e1820e0;color:#fff;font-weight:650;white-space:nowrap}
 #hint{position:absolute;left:50%;top:calc(80px + env(safe-area-inset-top));transform:translate(-50%,-8px);background:var(--sig);color:var(--sig-ink);font-weight:680;padding:11px 18px;border-radius:14px;opacity:0;transition:.35s;pointer-events:none;z-index:6;text-align:center;width:max-content;max-width:86%}#hint.on{opacity:1;transform:translate(-50%,0)}
 
 /* dock: the controls that change the picture, always touching the picture */
@@ -110,7 +112,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:38px;heigh
  .pad{padding:18px 20px calc(22px + env(safe-area-inset-bottom));gap:16px}#dock{padding:8px 16px 10px;gap:6px}.chips{margin:0 -16px;padding:3px 16px}body.full #dock{padding-bottom:calc(14px + env(safe-area-inset-bottom))}
  #pic{height:36dvh}.chip{min-height:46px}.chip img{width:42px;height:34px}
  h1{font-size:1.72rem}[data-view=welcome] h1{font-size:1.86rem}[data-view=welcome] #pic{height:43dvh}[data-view=welcome] .pad{gap:13px}.doors{grid-template-columns:1fr 1fr}.door{min-height:64px;padding:8px 15px;font-size:1.06rem}.door svg{display:none}
- #top{display:flex;justify-content:space-between;gap:8px;padding:calc(7px + env(safe-area-inset-top)) 10px 7px}#top:not(:has(button)){display:none}.over{position:static}.over .ic,.over .pill{background:#22303c}.tl{max-width:none;min-width:0;gap:8px}#top .tl .pill{background:none}.tl .pill{line-height:46px;padding:0 12px;font-size:.98rem}#now{order:-1}#hint{top:12px;font-size:.97rem;padding:8px 14px}.yrs{gap:12px}.yrs output{min-width:4.3em;font-size:1.1rem}[data-view=stage] h1{font-size:1.5rem}
+ #top{display:flex;justify-content:space-between;gap:8px;padding:calc(7px + env(safe-area-inset-top)) 10px 7px}#top:not(:has(button)){display:none}.over{position:static}.over .ic,.over .pill{background:#22303c}.tl{max-width:none;min-width:0;gap:8px}#top .tl .pill{background:none}.tl .pill{line-height:46px;padding:0 12px;font-size:.98rem}#now{order:-1}#recenter{top:10px;left:auto;right:10px;transform:none;min-height:44px;padding:0 14px;font-size:.96rem}#hint{top:12px;font-size:.97rem;padding:8px 14px}.yrs{gap:12px}.yrs output{min-width:4.3em;font-size:1.1rem}[data-view=stage] h1{font-size:1.5rem}
  .grid{grid-template-columns:1fr 1fr;gap:16px 12px}.pick{padding:18px 16px 40px;gap:16px}.find{width:100%}.bar{padding-left:16px;padding-right:12px;gap:2px}.bar .lbl{display:none}.bar .btn{padding:0 13px}
  #wipe .grip{width:54px;height:54px;margin:-27px}.tag{bottom:10px;font-size:.96rem;padding:8px 12px}.over .ic,.pill{min-height:46px;height:46px}.over .ic{width:46px}
 }
@@ -119,7 +121,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:38px;heigh
  body{height:auto;min-height:100vh;min-height:100dvh;overflow:visible;--bar:calc(60px + env(safe-area-inset-top));--pic:36vh;--pic:36svh}
  [data-view=welcome]{--bar:0px;--pic:43vh;--pic:43svh}[data-view=plan]{--pic:34vh;--pic:34svh}
  #app{display:block;min-height:0}#eye{display:contents}#panel{overflow:visible;min-height:calc(100vh - var(--bar) - var(--pic));min-height:calc(100svh - var(--bar) - var(--pic))}
- #top{position:sticky;top:0;z-index:7;height:var(--bar);background:#0e1820}#pic,[data-view=welcome] #pic,[data-view=plan] #pic{position:sticky;top:var(--bar);z-index:6;height:var(--pic);touch-action:pan-y;view-transition-name:eye}
+ #top{position:sticky;top:0;z-index:7;height:var(--bar);background:#0e1820}#pic,[data-view=welcome] #pic,[data-view=plan] #pic{position:sticky;top:var(--bar);z-index:6;height:var(--pic);touch-action:none;view-transition-name:eye}
  #dock{background:#0e1820}.tabs{top:calc(var(--bar) + var(--pic));z-index:5}.sev .marks{margin-top:-8px}
  [data-view=pick] #top,[data-view=pick] #pic,[data-view=pick] #dock,[data-view=practice] #top,[data-view=practice] #pic,[data-view=practice] #dock{display:none}.bar{position:sticky;top:0;z-index:7}
  body:not(.full):is([data-tab=story],[data-tab=help],[data-tab=plan],[data-tab=study],[data-tab=lock]) #dock{display:none}
