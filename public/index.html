@@ -12,12 +12,15 @@
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="VisionAid"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="img/icon-192.png"><link rel="apple-touch-icon" href="img/icon-192.png">
 <link rel="preload" href="fonts/atkinson-next.woff2" as="font" type="font/woff2" crossorigin>
+<!-- opened in the last half hour? then skip the logo and just wait on a plain page. This script's fingerprint is in _headers: change one, change both (npm test checks) -->
+<script>(function(){try{var d=document.documentElement,k='visionaid.seen',n=Date.now(),l=+localStorage.getItem(k)||0,p=JSON.parse(localStorage.getItem('visionaid.v2')||'{}'),h=location.hash;localStorage.setItem(k,n);if(n-l<18e5){d.classList.add('again');if(p.who&&/^(#\/?)?$|^#\/(pick|account|poster)/.test(h))d.classList.add(p.dark?'ld':'lp')}}catch(e){}})()</script>
 <style>
 /* the loading screen: our logo, drawn as text and styled right here so it is the first thing on screen, before any file arrives */
 #load{position:fixed;inset:0;z-index:999;background:#14202b;color:#fff;display:grid;place-items:center;transition:opacity .45s ease;animation:giveup 0s 20s forwards}
 #load p{margin:0;font:700 clamp(38px,11.5vw,64px)/1.22 -apple-system,BlinkMacSystemFont,"Helvetica Neue",Inter,Arial,sans-serif;letter-spacing:-.025em;opacity:0;animation:show .4s .12s forwards}
 #load i{font-style:normal;display:inline-block;filter:blur(calc(.012em + var(--i)*.012em));opacity:calc(.95 - var(--i)*.09);animation:focus 2.2s calc(var(--i)*.09s) ease-in-out infinite alternate;transition:filter .3s,opacity .3s}
 #load.done{opacity:0;pointer-events:none}#load.done i{animation:none;filter:none;opacity:1}
+.again #load{transition-duration:.18s}.again #load p{animation-delay:1s}.lp #load{background:#f3f6f8;color:#14202b}.ld #load{background:#111a22}
 @keyframes show{to{opacity:1}}@keyframes focus{from{filter:blur(0);opacity:1}to{filter:blur(calc(.05em + var(--i)*.022em));opacity:calc(.85 - var(--i)*.09)}}@keyframes giveup{to{visibility:hidden}}
 @media (prefers-reduced-motion:reduce){#load i{animation:none}}
 </style>

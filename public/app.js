@@ -15,15 +15,15 @@ const look = () => { document.documentElement.style.setProperty('--fs', [1, 1.14
 let eng = null, S = null, gazeHeld = false, story = null, playT = 0, wl = null;
 const toast = (m, ms) => { const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('on'), ms || 3200); };
 const hint = (m, ms) => { const t = $('#hint'); clearTimeout(hint.t); if (!m) return t.classList.remove('on'); t.textContent = m; t.classList.add('on'); hint.t = setTimeout(() => t.classList.remove('on'), ms || 4200); };
-const trans = f => { if (document.startViewTransition && !P.calm && !document.hidden) { const v = document.startViewTransition(f); v.ready && v.ready.catch(() => {}); v.finished && v.finished.catch(() => {}); } else f(); };
+const trans = f => { if (!$('#load') && document.startViewTransition && !P.calm && !document.hidden) { const v = document.startViewTransition(f); v.ready && v.ready.catch(() => {}); v.finished && v.finished.catch(() => {}); } else f(); };
 /* phones scroll the page itself; larger screens scroll the side panel */
 const phone = matchMedia('(max-width:599px) and (orientation:portrait)'), sc = () => phone.matches ? document.scrollingElement : $('#panel');
 try { history.scrollRestoration = 'manual'; } catch (e) {}
 const go = h => { if (location.hash === h) route(); else location.hash = h; };
 
-/* ---- loading screen ---- take it away once there is something to see. If the logo has already appeared, let it finish instead of flashing. */
+/* ---- loading screen ---- first visit: the logo gets a proper moment. A refresh soon after: no logo unless it's slow. Never a half-seen flash. */
 let hold = 0;
-function ready() { const l = $('#load'); if (!l || ready.on) return; ready.on = true; const n = performance.now(); hold = n < 250 ? 0 : Math.max(0, 1000 - n); setTimeout(() => { l.classList.add('done'); setTimeout(() => l.remove(), 500); }, hold); }
+function ready() { const l = $('#load'); if (!l || ready.on) return; ready.on = true; const n = performance.now(); hold = document.documentElement.classList.contains('again') && n < 1000 ? 0 : Math.max(0, 1800 - n); setTimeout(() => { l.classList.add('done'); setTimeout(() => l.remove(), 500); }, hold); }
 setTimeout(ready, 9000);
 
 /* ---- picture ---- */
