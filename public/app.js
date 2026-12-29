@@ -230,7 +230,7 @@ document.addEventListener('change', e => { const t = e.target; if (t.id === 'vs'
 document.addEventListener('keydown', e => { if (e.key === 'Escape') { if (!$('#modal').hidden) closeModal(); else if (story) { if (story.loop) P.voice = story.restore; endStory(); } else if (document.body.classList.contains('full')) ACT.full(); } else if (e.key === ' ' && story && !e.target.closest('button')) { e.preventDefault(); toggleStory(); } else if (e.key === 'Tab' && !$('#modal').hidden) { const f = [...$('#modal').querySelectorAll('button,input,select')], i = f.indexOf(document.activeElement); if (e.shiftKey && i <= 0) { e.preventDefault(); f[f.length - 1].focus(); } else if (!e.shiftKey && i === f.length - 1) { e.preventDefault(); f[0].focus(); } } });
 $('#wipe').addEventListener('keydown', e => { const k = { ArrowLeft: -.05, ArrowRight: .05, Home: -1, End: 1 }[e.key]; if (k) { e.preventDefault(); if (S) S.moved = true; wipe(eng.tWipe + k); helloCheck(); } });
 
-/* One finger. On the line: moves the line. Anywhere else: turns your head. The world slides, the symptom stays where you look.
+/* One finger. On the line: moves the line. Anywhere else: moves your eyes the same way as the finger. The view travels along and the symptom goes with your gaze.
    With the live camera the phone itself is your head, so there the finger just points the gaze. */
 (function () {
   const pic = $('#pic'); let mode = null, off = 0, last = null, v = [0, 0], moved = 0, t0 = 0; const at = e => { const r = pic.getBoundingClientRect(); return [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height, r.width, r.height]; };
@@ -241,7 +241,7 @@ $('#wipe').addEventListener('keydown', e => { const k = { ArrowLeft: -.05, Arrow
   });
   pic.addEventListener('pointermove', e => {
     if (!eng || !S) return; const [x, y, w, h] = at(e); if (e.pointerType === 'mouse' && !mode) { eng.tTilt = [(x - .5) * .014, (y - .5) * .009]; eng.dirty = true; } if (mode === 'wipe') { wipe(x + off, true); helloCheck(); return; } if (mode !== 'look') return; if (eng.cam) return eng.setGaze(eng.toImage(Math.max(0, Math.min(1, x)), Math.max(0, Math.min(1, y))));
-    const dx = x - last[0], dy = y - last[1], n = performance.now(), dt = Math.max(8, n - t0); moved += Math.hypot(dx * w, dy * h); last = [x, y]; t0 = n; if (moved < 6) return; if (!eng.tLook) startLook(); eng.quick = true; const c = eng.crop(eng.src, eng.c.width, eng.c.height), g = eng.tGaze || eng.gaze; const d = [-dx * c[2] * 1.15, -dy * c[3] * 1.15]; eng.lookAt([g[0] + d[0], g[1] + d[1]]); v = [v[0] * .6 + d[0] / dt * .4, v[1] * .6 + d[1] / dt * .4]; helloCheck();
+    const dx = x - last[0], dy = y - last[1], n = performance.now(), dt = Math.max(8, n - t0); moved += Math.hypot(dx * w, dy * h); last = [x, y]; t0 = n; if (moved < 6) return; if (!eng.tLook) startLook(); eng.quick = true; const c = eng.crop(eng.src, eng.c.width, eng.c.height), g = eng.tGaze || eng.gaze; const d = [dx * c[2] * 1.5, dy * c[3] * 1.5]; eng.lookAt([g[0] + d[0], g[1] + d[1]]); v = [v[0] * .6 + d[0] / dt * .4, v[1] * .6 + d[1] / dt * .4]; helloCheck();
   });
   const up = e => {
     const m = mode; mode = null; if (m !== 'look' || !eng || !S) return; drop(); if (eng.cam) { clearTimeout(up.t); up.t = setTimeout(() => { if (!gazeHeld && eng) { $('#ring').classList.remove('on'); eng.setGaze(null); } }, 900); return; }
@@ -250,8 +250,8 @@ $('#wipe').addEventListener('keydown', e => { const k = { ArrowLeft: -.05, Arrow
   };
   pic.addEventListener('pointerup', up); pic.addEventListener('pointercancel', up); pic.addEventListener('pointerleave', () => { if (eng) { eng.tTilt = [0, 0]; eng.dirty = true; } });
 })();
-/* the first look slides the line aside, so the eye isn't half healthy */
-function startLook() { S.moved = true; $('#recenter').hidden = false; if (!$('#wipe').hidden && eng.tWipe > .14 && eng.tWipe < .86) wipe(.12); }
+/* looking around shows the condition across the whole picture */
+function startLook() { S.moved = true; $('#recenter').hidden = false; if (!$('#wipe').hidden) wipe(0); }
 function endLook(line) { $('#recenter').hidden = true; if (!eng) return; eng.quick = false; if (eng.tLook) eng.lookOff(); if (line && !$('#wipe').hidden) wipe(S && S.hello ? .36 : restWipe()); }
 
 /* ---- routes ---- */

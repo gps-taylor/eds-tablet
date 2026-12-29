@@ -2,7 +2,7 @@
 (function () {
 const W = [1, .96, .86], AM = [1, .72, .34];
 const SCENES = {
-  family:  { t: 'Family',   fov: 60, near: 1.3, far: .2,  gaze: [.505, .465], focus: [.56, .5] },
+  family:  { t: 'Family',   fov: 60, near: 1.3, far: .2,  gaze: [.505, .465], focus: [.56, .42] },
   face:    { t: 'A loved one', fov: 40, near: 1.4, far: .5, gaze: [.505, .36], focus: [.6, .44] },
   street:  { t: 'Crossing', fov: 55, near: .5,  far: 0,   gaze: [.405, .68], focus: [.5, .7] },
   night:   { t: 'Night drive', fov: 55, near: .5, far: 0, night: 1, gaze: [.505, .50], focus: [.49, .5],
