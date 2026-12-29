@@ -1,0 +1,26 @@
+# VisionAid Eye Disease Simulator
+
+> Free, interactive simulation of how 15 eye conditions look to the person who has them. For education, not diagnosis.
+
+## Conditions
+- [What does a cataract look like to the person who has it?](https://visionaid.ai/conditions/cataract/): With a cataract, the world looks hazy, faded and slightly yellow, as if seen through a window that never gets clean. Headlights and street lamps flare at night. It builds slowly, so many people blame the lighting or their glasses first.
+- [What does glaucoma look like to the person who has it?](https://visionaid.ai/conditions/glaucoma/): Glaucoma does not look like a black tunnel. Parts of the scene go blurry or missing, usually away from the center, and the brain fills the gaps. Most people notice nothing early on, which is why it is often found only in an eye exam.
+- [What does macular degeneration look like?](https://visionaid.ai/conditions/macular-degeneration/): Macular degeneration takes the center of sight. The thing you look straight at, such as a face or a word, blurs, bends or fades, while the edges of the scene stay clear. The blank area moves with your eyes, so you cannot look around it.
+- [What does diabetic retinopathy look like?](https://visionaid.ai/conditions/diabetic-retinopathy/): Early diabetic retinopathy usually looks like nothing at all. Later, patches of sight blur or fade, and swelling softens reading. If a fragile vessel bleeds, dark strands or a reddish haze can drift across the view, sometimes overnight.
+- [What does dry eye do to your vision?](https://visionaid.ai/conditions/dry-eye/): Dry eye makes sight come and go. It is clear right after a blink, then patches blur as the tear film breaks up, then clear again with the next blink. Lights can smear at night. Reading and screens make it worse.
+- [What does presbyopia look like?](https://visionaid.ai/conditions/presbyopia/): With presbyopia, far things stay clear while anything close, such as a phone or a menu, blurs. It starts for almost everyone in their forties, as the lens inside the eye stiffens and can no longer change focus.
+- [What does nearsightedness (myopia) look like?](https://visionaid.ai/conditions/nearsightedness/): Nearsightedness keeps close things sharp and blurs everything beyond a certain distance. At −1.00 the blur starts about 39 inches away. At −3.00 it starts at about 13 inches, and at −6.00 at under 7 inches.
+- [What does astigmatism look like?](https://visionaid.ai/conditions/astigmatism/): Astigmatism blurs in one direction. Lights grow streaks, and letters look smeared or shadowed. It happens when the front of the eye curves more one way than the other, so light cannot meet at a single point.
+- [What does farsightedness (hyperopia) look like?](https://visionaid.ai/conditions/farsightedness/): Farsightedness makes close things harder to see than far ones. Young people can often force the blur away, at the cost of tired eyes and headaches. With higher amounts, or with age, both near and far can blur.
+- [What do floaters and flashes look like?](https://visionaid.ai/conditions/floaters-and-flashes/): Floaters look like cobwebs, specks or squiggles that drift when your eyes move and slide away when you try to look at them. Flashes look like brief arcs of light at the edge of sight. New ones need an eye exam the same day.
+- [What does a lazy eye (amblyopia) see?](https://visionaid.ai/conditions/lazy-eye/): Through a lazy eye, letters jostle and scramble when they sit close together, and fine detail will not hold still. It is not simple blur, and glasses alone may not clear it. The eye works; the brain has learned to favor the other one.
+- [What does color blindness look like?](https://visionaid.ai/conditions/color-blindness/): Most color blindness does not look gray. Certain colors simply stop looking different from each other. In the common red-green types, reds, greens, browns and oranges drift toward the same muted yellows, so ripe and unripe fruit can look alike.
+- [What does keratoconus look like?](https://visionaid.ai/conditions/keratoconus/): Keratoconus shows several overlapping copies of things. One moon becomes a cluster, and letters trail ghosts. It happens because the clear front of the eye thins and bulges into an uneven cone. New glasses often do not fix it.
+- [What does retinitis pigmentosa look like?](https://visionaid.ai/conditions/retinitis-pigmentosa/): Retinitis pigmentosa usually takes night vision first. Dim rooms stay dark long after others have adjusted. Then a ring of side vision fades, and over years the view can narrow to a small central window that may stay clear for a long time.
+- [What does juvenile retinoschisis (XLRS) look like?](https://visionaid.ai/conditions/juvenile-retinoschisis/): In X-linked juvenile retinoschisis, the layers at the center of the retina split. Boys who have it see a broken, blurred middle that glasses do not fix, sometimes with patches missing at the side. It is often first noticed at school.
+
+## More
+- [Prescriptions without glasses](https://visionaid.ai/prescription/)
+- [For clinics](https://visionaid.ai/for-clinics/)
+- [Schools and press: embeds, images, citations](https://visionaid.ai/schools-and-press/)
+- [Method and limits](https://visionaid.ai/how-it-works/)

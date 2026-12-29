@@ -1,0 +1,13 @@
+/* Draws the pictures used on the public pages, from the same engine the app uses.
+   Needs Playwright and a local server at BASE. Run from the repo root: node tools/render.cjs */
+const { chromium } = require('playwright'), fs = require('fs'), BASE = process.env.BASE || 'http://127.0.0.1:8123/public/';
+(async () => {
+  const { PAGES } = await import('./content.mjs'); const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }), p = await b.newPage(); await p.goto(BASE + 'embed.html?c=glaucoma'); await p.waitForFunction('window.EMBED');
+  const SC = { cataract: ['night', 1.15], glaucoma: ['street', 1.12], amd: ['face', 1], dr: ['kitchen', 1], dryeye: ['phone', 1.2], presbyopia: ['phone', 1.2], myopia: ['school', 1], astigmatism: ['night', 1.35], hyperopia: ['book', 1.05], pvd: ['snow', 1], amblyopia: ['book', 1.5], cvd: ['grocery', 1], keratoconus: ['night', 1.4], rp: ['dinner', 1], xlrs: ['family', 1.2] };
+  const put = (n, u) => fs.writeFileSync('public/img/see/' + n, Buffer.from(u.split(',')[1], 'base64'));
+  for (const id in SC) { const [s, z] = SC[id], sl = PAGES[id].slug; const r = await p.evaluate(async ([id, s, z]) => { const D = DATA, e = window.RE || (window.RE = new VisionEngine(document.createElement('canvas'))); e.paused = true; await e.load(D.SCENES[s]); const c = D.by(id), v = c.variants && c.variants[0][0], tm = id === 'dryeye' ? 9000 : 2600, o = {}; const im = (f, w, h, x, ty, ql) => e.still_(s, f, w, h, { zoom: z, wipe: 0, a: D.CLEAR, time: tm, ...x }).toDataURL(ty || 'image/webp', ql || .78); o.healthy = im(D.CLEAR, 1080, 720); ['early', 'moderate', 'advanced'].forEach((k, i) => o[k] = im(D.fx[id]([.12, .52, .95][i], v), 1080, 720)); o.og = im(D.fx[id](.92, v), 1200, 630, { wipe: ['amd', 'xlrs'].includes(id) ? .38 : .5 }, 'image/jpeg', .82); return o; }, [id, s, z]);
+    for (const k of ['healthy', 'early', 'moderate', 'advanced']) put(`${sl}-vision-${k}.webp`, r[k]); put(`${sl}-share.jpg`, r.og); }
+  const R = [['minus-1', -1], ['minus-2', -2], ['minus-3', -3], ['minus-4', -4], ['minus-6', -6], ['minus-8', -8]]; for (const [n, v] of R) put(`prescription-${n}.webp`, await p.evaluate(async v => { const e = window.RE; await e.load(DATA.SCENES.school); return e.still_('school', { sph: v, acc: 5.5, pupil: 3.8 }, 1080, 720, { wipe: 0, a: DATA.CLEAR, time: 2600 }).toDataURL('image/webp', .78); }, v));
+  put('prescription-share.jpg', await p.evaluate(async () => window.RE.still_('school', { sph: -3, acc: 5.5, pupil: 3.8 }, 1200, 630, { wipe: .5, a: DATA.CLEAR, time: 2600 }).toDataURL('image/jpeg', .82)));
+  await b.close(); console.log(fs.readdirSync('public/img/see').length, 'pictures');
+})();

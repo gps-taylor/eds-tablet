@@ -6,7 +6,8 @@ import PRO from './pro.txt';
 
 const FEATURE = 'org:clinic';               // Clerk feature slug "clinic" on the organization plan
 const COOKIE = '__Host-va_room', DAY = 864e5, ROOM_LIMIT = 40, STALE = 10 * 6e4, OFFLINE_GRACE = 7 * DAY;
-const KINDS = new Set(['view', 'story', 'futures', 'options', 'plan', 'loop']);
+const KINDS = new Set(['view', 'story', 'futures', 'options', 'plan', 'loop', 'lock', 'embed']);
+const PUBLIC = 'public';                    // visitors without an account: totals only, no identifier of any kind
 const CONDS = new Set(['cataract', 'glaucoma', 'amd', 'dr', 'dryeye', 'presbyopia', 'myopia', 'astigmatism', 'hyperopia', 'pvd', 'amblyopia', 'cvd', 'keratoconus', 'rp', 'xlrs', 'rx']);
 
 const json = (b, s = 200, h = {}) => new Response(JSON.stringify(b), { status: s, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff', ...h } });
@@ -82,8 +83,8 @@ const ROUTES = {
   'DELETE /api/pair': async (q, env) => { sameSite(q); const r = await room(q, env); if (r) await env.DB.prepare('DELETE FROM room WHERE id = ?').bind(r.id).run(); return json({ ok: true }, 200, { 'set-cookie': roomCookie('', 0) }); },
 
   'POST /api/activity': async (q, env) => {
-    sameSite(q); const m = await member(q, env), r = m ? null : await room(q, env), org = m ? m.org : r && r.org; if (!org) return json({ ok: false }); const b = await body(q), it = (Array.isArray(b.items) ? b.items : []).slice(0, 40).filter(x => x && KINDS.has(x.k) && CONDS.has(x.c)); if (!it.length) return json({ ok: true }); await schema(env.DB); const day = today();
-    await env.DB.batch(it.map(x => env.DB.prepare('INSERT INTO activity (org_id, day, kind, cond, n) VALUES (?, ?, ?, ?, ?) ON CONFLICT DO UPDATE SET n = n + excluded.n').bind(org, day, x.k, x.c, Math.max(1, Math.min(50, x.n | 0))))); return json({ ok: true });
+    sameSite(q); const m = await member(q, env), r = m ? null : await room(q, env), org = (m ? m.org : r && r.org) || PUBLIC, most = org === PUBLIC ? 5 : 50; const b = await body(q), it = (Array.isArray(b.items) ? b.items : []).slice(0, 40).filter(x => x && KINDS.has(x.k) && CONDS.has(x.c)); if (!it.length) return json({ ok: true }); await schema(env.DB); const day = today();
+    await env.DB.batch(it.map(x => env.DB.prepare('INSERT INTO activity (org_id, day, kind, cond, n) VALUES (?, ?, ?, ?, ?) ON CONFLICT DO UPDATE SET n = n + excluded.n').bind(org, day, x.k, x.c, Math.max(1, Math.min(most, x.n | 0))))); return json({ ok: true });
   },
   'GET /api/activity': async (q, env) => { const m = await member(q, env); if (!m) throw new Stop(401, 'sign_in'); if (!m.org) throw new Stop(409, 'no_practice'); await schema(env.DB); const from = new Date(Date.now() - 29 * DAY).toISOString().slice(0, 10); const r = await env.DB.prepare('SELECT kind, cond, SUM(n) AS n FROM activity WHERE org_id = ? AND day >= ? GROUP BY kind, cond').bind(m.org, from).all(); return json({ days: 30, rows: r.results }); },
 

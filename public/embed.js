@@ -1,0 +1,23 @@
+/* The simulator for other people's pages. ?c=condition&t=early|moderate|advanced&s=scene&p=Practice&h=phone, or ?c=rx&sph=-3&cyl=-1&axis=180&age=30 */
+(function () {
+'use strict';
+const $ = s => document.querySelector(s), q = new URLSearchParams(location.search), D = window.DATA, id = q.get('c') || 'glaucoma', rx = id === 'rx', c = rx ? { name: 'Prescription', scenes: ['school', 'phone', 'street', 'night'] } : D.by(id) || D.by('glaucoma');
+const num = (k, a, z, d) => { const v = parseFloat(q.get(k)); return isFinite(v) ? Math.max(a, Math.min(z, v)) : d; }, SCN = c.scenes.includes(q.get('s')) ? q.get('s') : c.scenes[0], STOP = [.12, .52, .95];
+const app = new URL('./', location.href).href, link = $('#open'); link.href = app + (rx ? '#/for/me/rx' : '#/for/me/' + c.id); link.textContent = 'Eye disease simulator by VisionAid';
+const p = (q.get('p') || '').slice(0, 60), h = (q.get('h') || '').replace(/[^\d+() .x-]/g, '').slice(0, 24); if (p && h) { const a = $('#call'); a.hidden = false; a.href = 'tel:' + h.replace(/[^\d+]/g, ''); a.target = '_top'; a.textContent = 'Call ' + p; }
+document.title = c.name + ' simulator | VisionAid';
+let E; try { E = new window.VisionEngine($('#gl')); } catch (e) { const d = document.createElement('p'); d.className = 'no'; d.textContent = 'This browser can’t draw the simulation. Try a current version of Safari, Chrome or Edge.'; $('#pic').replaceChildren(d); return; }
+E.still = matchMedia('(prefers-reduced-motion: reduce)').matches; const w = $('#wipe');
+E.onframe = () => { w.style.left = E.wipe * 100 + '%'; w.setAttribute('aria-valuenow', Math.round(E.tWipe * 100)); $('#ta').style.opacity = E.wipe > .16 ? 1 : 0; $('#tb').style.opacity = E.wipe < .84 ? 1 : 0; };
+const R = { s: num('sph', -12, 8, -3), c: num('cyl', -6, 0, 0), a: num('axis', 1, 180, 180), age: num('age', 4, 90, 25) }; let t = Math.max(0, ['early', 'moderate', 'advanced'].indexOf(q.get('t'))); if (!q.get('t')) t = ['glaucoma', 'amd', 'dr', 'rp'].includes(c.id) ? 1 : 2;
+const fmt = v => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toFixed(2), acc = a => Math.max(.3, (18.5 - .3 * a) / 2);
+function paint(now) { if (rx) { E.set({ acc: Math.max(4, acc(R.age)) }, { sph: R.s, cyl: R.c, axis: R.a, acc: acc(R.age), pupil: 3.8 }, now); $('#ta').textContent = 'With glasses'; $('#tb').textContent = fmt(R.s) + (R.c ? ' / ' + fmt(R.c) : ''); } else { E.set(D.CLEAR, D.fx[c.id](STOP[t], c.variants && c.variants[0][0]), now); $('#ta').textContent = c.id === 'amblyopia' ? 'Stronger eye' : 'Healthy'; $('#tb').textContent = c.name; } }
+if (rx) { const row = (k, l, a, z) => `<label class="rx">${l}<input type="range" data-k="${k}" min="${a}" max="${z}" step=".25" value="${R[k]}"><output>${fmt(R[k])}</output></label>`; $('#ctl').innerHTML = row('s', 'Sphere', -10, 6) + row('c', 'Astigmatism', -4, 0); $('#ctl').addEventListener('input', e => { const k = e.target.dataset.k; R[k] = +e.target.value; e.target.nextElementSibling.textContent = fmt(R[k]); paint(true); }); }
+else { const el = document.createElement('div'); el.className = 'st'; el.setAttribute('role', 'group'); el.setAttribute('aria-label', 'How far along'); c.stages.forEach((s, i) => { const b = document.createElement('button'); b.textContent = s[0]; b.setAttribute('aria-pressed', i === t); b.onclick = () => { t = i; [...el.children].forEach((x, j) => x.setAttribute('aria-pressed', j === i)); paint(); }; el.append(b); }); $('#ctl').append(el); }
+const pic = $('#pic'); let on = false; const mv = e => { const r = pic.getBoundingClientRect(); E.setWipe(Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)), true); };
+pic.addEventListener('pointerdown', e => { on = true; try { pic.setPointerCapture(e.pointerId); } catch (_) {} if (e.pointerType === 'mouse') mv(e); }); pic.addEventListener('pointermove', e => { if (on) mv(e); }); ['pointerup', 'pointercancel'].forEach(k => pic.addEventListener(k, () => { on = false; }));
+w.addEventListener('keydown', e => { const k = { ArrowLeft: -.05, ArrowRight: .05, Home: -1, End: 1 }[e.key]; if (k) { e.preventDefault(); E.setWipe(Math.max(0, Math.min(1, E.tWipe + k))); } });
+E.load(D.SCENES[SCN]).then(() => { E.use(SCN); paint(true); E.setWipe(['amd', 'xlrs', 'amblyopia'].includes(c.id) ? .3 : .5, true); window.EMBED = { E, ready: true }; });
+/* a count that it was opened, with nothing about who or where */
+if (!/github\.io$|^127\.|^localhost$/.test(location.hostname)) fetch('/api/activity', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ items: [{ k: 'embed', c: rx ? 'rx' : c.id, n: 1 }] }) }).catch(() => {});
+})();

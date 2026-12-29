@@ -3,10 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>VisionAid: see what they see</title>
-<meta name="description" content="Show patients and families what an eye condition looks like from the inside, and what treatment protects.">
+<title>Eye Disease Simulator: see what glaucoma, cataract and more look like | VisionAid</title>
+<meta name="description" content="A free, live eye disease simulator. See glaucoma, cataract, macular degeneration, diabetic eye disease and 11 more through the eyes of someone who has them.">
 <meta name="theme-color" content="#14202b">
-<meta property="og:title" content="VisionAid: see what they see"><meta property="og:description" content="Drag the line. Find what’s missing."><meta property="og:image" content="img/og.jpg">
+<link rel="canonical" href="https://visionaid.ai/">
+<meta property="og:type" content="website"><meta property="og:url" content="https://visionaid.ai/"><meta property="og:site_name" content="VisionAid"><meta property="og:title" content="This is glaucoma. Where is the child?"><meta property="og:description" content="See what eye disease looks like from the inside. Free."><meta property="og:image" content="https://visionaid.ai/img/og.jpg"><meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"VisionAid Eye Disease Simulator","url":"https://visionaid.ai/","applicationCategory":"HealthApplication","operatingSystem":"Any modern web browser","isAccessibleForFree":true,"description":"Interactive simulation of how 15 eye conditions look to the person who has them.","publisher":{"@type":"Organization","name":"VisionAid","url":"https://visionaid.ai/"}}</script>
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="VisionAid"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="img/icon-192.png"><link rel="apple-touch-icon" href="img/icon-192.png">
 <link rel="preload" href="fonts/atkinson-next.woff2" as="font" type="font/woff2" crossorigin>
@@ -28,11 +30,11 @@
     </div>
     <div id="dock"></div>
   </section>
-  <section id="panel" tabindex="-1"></section>
+  <section id="panel" tabindex="-1"><!--STATIC--><div class="pad"><h1>Eye Disease Simulator</h1><p>See what an eye condition looks like to the person who has it. Free for patients, families, schools and eye doctors. The live simulator needs JavaScript; every condition also has a page with pictures.</p><ul class="sg"><li><a href="conditions/cataract/">What does a cataract look like to the person who has it?</a></li><li><a href="conditions/glaucoma/">What does glaucoma look like to the person who has it?</a></li><li><a href="conditions/macular-degeneration/">What does macular degeneration look like?</a></li><li><a href="conditions/diabetic-retinopathy/">What does diabetic retinopathy look like?</a></li><li><a href="conditions/dry-eye/">What does dry eye do to your vision?</a></li><li><a href="conditions/presbyopia/">What does presbyopia look like?</a></li><li><a href="conditions/nearsightedness/">What does nearsightedness (myopia) look like?</a></li><li><a href="conditions/astigmatism/">What does astigmatism look like?</a></li><li><a href="conditions/farsightedness/">What does farsightedness (hyperopia) look like?</a></li><li><a href="conditions/floaters-and-flashes/">What do floaters and flashes look like?</a></li><li><a href="conditions/lazy-eye/">What does a lazy eye (amblyopia) see?</a></li><li><a href="conditions/color-blindness/">What does color blindness look like?</a></li><li><a href="conditions/keratoconus/">What does keratoconus look like?</a></li><li><a href="conditions/retinitis-pigmentosa/">What does retinitis pigmentosa look like?</a></li><li><a href="conditions/juvenile-retinoschisis/">What does juvenile retinoschisis (XLRS) look like?</a></li><li><a href="prescription/">What does my prescription look like without glasses?</a></li><li><a href="for-clinics/">For clinics</a></li></ul></div><!--/STATIC--></section>
 </main>
 <video id="cam" playsinline muted hidden></video>
 <div id="modal" hidden></div><div id="toast" role="status" aria-live="polite"></div>
-<noscript><p style="padding:2rem;font:20px sans-serif">VisionAid needs JavaScript to draw the simulations.</p></noscript>
+
 <script src="engine.js"></script><script src="data.js"></script><script src="qrcode.js"></script><script src="account.js"></script><script src="app.js"></script>
 </body>
 </html>
