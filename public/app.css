@@ -95,7 +95,9 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:38px;heigh
 a.lnk{color:inherit}.most{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:3px 16px}.most .btn{flex:none}.site{display:flex;flex-wrap:wrap;gap:0 20px}.site a{color:var(--ink2);font-weight:620;text-underline-offset:4px;min-height:44px;display:inline-flex;align-items:center}.fld textarea,.sel textarea{font:500 .94rem/1.4 ui-monospace,Menlo,monospace;color:inherit;border:2px solid var(--edge);border-radius:13px;background:var(--paper);padding:12px 14px;width:100%;resize:vertical;overflow-wrap:anywhere}.fld select{min-height:52px;border:2px solid var(--edge);border-radius:13px;background:var(--card);padding:0 14px;width:100%;font-weight:500}
 .todo li{min-height:60px}.todo .ok b{font-weight:560;color:var(--ink2)}.poster{background:#fff;color:#14202b;text-align:center;justify-items:center;padding:clamp(28px,6vw,64px);gap:22px}.poster .pn{font-weight:680;font-size:1.3rem}.poster h2{font-size:clamp(2rem,6vw,3.5rem);line-height:1.06;letter-spacing:-.02em;max-width:15em}.poster .pl{font-size:clamp(1.2rem,3vw,1.7rem)}.poster .ps{font-size:1.15rem;color:#40505e}.poster .qr{max-width:300px;border:0}
 /* words for search engines and for anyone whose browser never runs the app. Hidden for a moment so they don't flash. */
-[data-view=boot] #panel{animation:late 0s 2.5s both}@keyframes late{from{visibility:hidden}to{visibility:visible}}
+/* no comparison line until there is a picture to compare */
+.nopic #wipe,.nopic .tag{visibility:hidden}.nopic #pic{background:#0e1820}
+[data-view=boot] #bar,[data-view=boot] #eye{visibility:hidden}[data-view=boot] #eye *{visibility:hidden}[data-view=boot] #panel{animation:late 0s 20s both}@keyframes late{from{visibility:hidden}to{visibility:visible}}
 .duo{display:grid;grid-template-columns:1fr 1fr;gap:10px}.brandrow{display:flex;align-items:center;gap:4px 14px;flex-wrap:wrap}.brandrow .soft{font-weight:600}
 .step .lt{grid-column:1/-1;--trk:var(--line);touch-action:pan-y}.step button{touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 #sheet{display:none}

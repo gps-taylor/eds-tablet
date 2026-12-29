@@ -12,9 +12,20 @@
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="VisionAid"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="img/icon-192.png"><link rel="apple-touch-icon" href="img/icon-192.png">
 <link rel="preload" href="fonts/atkinson-next.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="app.css">
+<style>
+/* the loading screen: our logo, drawn as text and styled right here so it is the first thing on screen, before any file arrives */
+#load{position:fixed;inset:0;z-index:999;background:#14202b;color:#fff;display:grid;place-items:center;transition:opacity .45s ease;animation:giveup 0s 20s forwards}
+#load p{margin:0;font:700 clamp(38px,11.5vw,64px)/1.22 -apple-system,BlinkMacSystemFont,"Helvetica Neue",Inter,Arial,sans-serif;letter-spacing:-.025em;opacity:0;animation:show .4s .12s forwards}
+#load i{font-style:normal;display:inline-block;filter:blur(calc(.012em + var(--i)*.012em));opacity:calc(.95 - var(--i)*.09);animation:focus 2.2s calc(var(--i)*.09s) ease-in-out infinite alternate;transition:filter .3s,opacity .3s}
+#load.done{opacity:0;pointer-events:none}#load.done i{animation:none;filter:none;opacity:1}
+@keyframes show{to{opacity:1}}@keyframes focus{from{filter:blur(0);opacity:1}to{filter:blur(calc(.05em + var(--i)*.022em));opacity:calc(.85 - var(--i)*.09)}}@keyframes giveup{to{visibility:hidden}}
+@media (prefers-reduced-motion:reduce){#load i{animation:none}}
+</style>
+<noscript><style>#load{display:none}</style></noscript>
 </head>
-<body data-view="boot">
+<body data-view="boot" class="nopic">
+<div id="load" role="status" aria-label="Loading Eye Disease Simulator"><p aria-hidden="true">Eye<br>Disease<br>Sim<i style="--i:0">u</i><i style="--i:1">l</i><i style="--i:2">a</i><i style="--i:3">t</i><i style="--i:4">o</i><i style="--i:5">r</i></p></div>
+<link rel="stylesheet" href="app.css">
 <a class="skip" href="#panel">Skip to controls</a>
 <header id="bar" class="bar"></header>
 <main id="app">

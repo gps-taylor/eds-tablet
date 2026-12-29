@@ -17,7 +17,7 @@ else { const el = document.createElement('div'); el.className = 'st'; el.setAttr
 const pic = $('#pic'); let on = false; const mv = e => { const r = pic.getBoundingClientRect(); E.setWipe(Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)), true); };
 pic.addEventListener('pointerdown', e => { on = true; try { pic.setPointerCapture(e.pointerId); } catch (_) {} if (e.pointerType === 'mouse') mv(e); }); pic.addEventListener('pointermove', e => { if (on) mv(e); }); ['pointerup', 'pointercancel'].forEach(k => pic.addEventListener(k, () => { on = false; }));
 w.addEventListener('keydown', e => { const k = { ArrowLeft: -.05, ArrowRight: .05, Home: -1, End: 1 }[e.key]; if (k) { e.preventDefault(); E.setWipe(Math.max(0, Math.min(1, E.tWipe + k))); } });
-E.load(D.SCENES[SCN]).then(() => { E.use(SCN); paint(true); E.setWipe(['amd', 'xlrs', 'amblyopia'].includes(c.id) ? .3 : .5, true); window.EMBED = { E, ready: true }; });
+E.load(D.SCENES[SCN]).then(() => { E.use(SCN); document.body.classList.add('on'); paint(true); E.setWipe(['amd', 'xlrs', 'amblyopia'].includes(c.id) ? .3 : .5, true); window.EMBED = { E, ready: true }; });
 /* a count that it was opened, with nothing about who or where */
 if (!/github\.io$|^127\.|^localhost$/.test(location.hostname)) fetch('/api/activity', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ items: [{ k: 'embed', c: rx ? 'rx' : c.id, n: 1 }] }) }).catch(() => {});
 })();
