@@ -96,6 +96,9 @@ a.lnk{color:inherit}.most{display:flex;gap:10px;overflow-x:auto;scrollbar-width:
 .todo li{min-height:60px}.todo .ok b{font-weight:560;color:var(--ink2)}.poster{background:#fff;color:#14202b;text-align:center;justify-items:center;padding:clamp(28px,6vw,64px);gap:22px}.poster .pn{font-weight:680;font-size:1.3rem}.poster h2{font-size:clamp(2rem,6vw,3.5rem);line-height:1.06;letter-spacing:-.02em;max-width:15em}.poster .pl{font-size:clamp(1.2rem,3vw,1.7rem)}.poster .ps{font-size:1.15rem;color:#40505e}.poster .qr{max-width:300px;border:0}
 /* words for search engines and for anyone whose browser never runs the app. Hidden for a moment so they don't flash. */
 [data-view=boot] #panel{animation:late 0s 2.5s both}@keyframes late{from{visibility:hidden}to{visibility:visible}}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:10px}.brandrow{display:flex;align-items:center;gap:4px 14px;flex-wrap:wrap}.brandrow .soft{font-weight:600}
+.step .lt{grid-column:1/-1;--trk:var(--line);touch-action:pan-y}.step button{touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#sheet{display:none}
 #modal{position:fixed;inset:0;background:#0e1820b8;display:grid;place-items:center;z-index:50;padding:18px}.sheet{background:var(--card);border-radius:24px;padding:26px;width:min(460px,100%);max-height:92dvh;overflow:auto;display:grid;gap:18px}.sheet .qr{max-width:340px}.rowb{display:flex;align-items:center;justify-content:space-between;gap:12px}
 #toast{position:fixed;left:50%;bottom:calc(26px + env(safe-area-inset-bottom));transform:translate(-50%,30px);background:var(--ink);color:var(--card);padding:15px 22px;border-radius:15px;font-weight:620;opacity:0;pointer-events:none;transition:.3s;z-index:60;max-width:90vw;width:max-content}#toast.on{opacity:1;transform:translate(-50%,0)}
 .ans{display:grid;gap:10px}.ans button{min-height:60px;border:2px solid var(--edge);border-radius:16px;padding:8px 18px;font-weight:650;font-size:1.08rem}.ans .r{background:var(--okbg);border-color:var(--ok);color:var(--ok)}.ans .w{background:var(--redbg);border-color:var(--red);color:var(--red)}
@@ -111,6 +114,7 @@ a.lnk{color:inherit}.most{display:flex;gap:10px;overflow-x:auto;scrollbar-width:
  .tabs{padding:4px 8px 0}
 }
 @media (max-width:599px){
+ .acctnav{display:grid;grid-template-columns:repeat(3,1fr)}.acctnav button{padding:4px 6px}
  .list li:has(select){flex-wrap:wrap}.list li:has(select)>div{flex-basis:100%}.list li select{flex:1}.alert{flex-wrap:wrap}.alert .btn{margin:0;width:100%}.prac{padding:18px 16px 50px}.bars li{grid-template-columns:7.6em 1fr 2.2em}.prac .card{padding:20px}
  html{font-size:calc(16.5px*var(--fs))}
  .pad{padding:18px 20px calc(22px + env(safe-area-inset-bottom));gap:16px}#dock{padding:8px 16px 10px;gap:6px}.chips{margin:0 -16px;padding:3px 16px}body.full #dock{padding-bottom:calc(14px + env(safe-area-inset-bottom))}
@@ -138,3 +142,6 @@ a.lnk{color:inherit}.most{display:flex;gap:10px;overflow-x:auto;scrollbar-width:
 ::view-transition-group(*){animation-duration:.42s;animation-timing-function:cubic-bezier(.3,.7,.2,1)}
 .calm *,.calm *:before{transition:none!important;animation:none!important}
 @media print{body{height:auto;overflow:visible}#eye,#bar,.tabs,.noprint,#toast{display:none!important}#app{display:block}#panel{overflow:visible;display:block}.poster{box-shadow:none;padding:0;gap:30px}.prac{display:block;max-width:none}.poster .qr{max-width:380px}}
+
+@media print{body.printing>*{display:none!important}body.printing>#sheet{display:block!important;color:#14202b;font-size:12.5pt;line-height:1.4}
+#sheet h1{font-size:25pt;margin:2pt 0 10pt}#sheet h2{font-size:15pt;margin-bottom:5pt}#sheet .sp{font-weight:700;display:flex;justify-content:space-between}#sheet .s2{display:grid;grid-template-columns:1fr 1fr;gap:12pt}#sheet figure{margin:0}#sheet img{width:100%;border-radius:8pt;display:block}#sheet figcaption{font-weight:650;margin-top:4pt}#sheet .s3{display:grid;grid-template-columns:1fr 150pt;gap:22pt;margin-top:16pt}#sheet ul{padding-left:15pt;margin-bottom:9pt}#sheet .s3 p{margin-bottom:8pt}#sheet .su{border:1.5pt solid #93190f;border-radius:6pt;padding:7pt 9pt}#sheet .sq svg{width:100%;height:auto;stroke:none;fill:#14202b}#sheet .sq p{font-size:11pt;text-align:center}#sheet .sf{font-size:10.5pt;margin-top:10pt}}

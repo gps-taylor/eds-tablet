@@ -3,12 +3,13 @@
 const fx = window.DATA.fx;
 window.DATA.addPro({
 amd: {
-  futures: { years: 5, variant: 'wet', w: ['Injections on schedule', y => .3 + y * .08, 'Treatment started early holds the line for many people.'], n: ['Injections missed', y => .3 + y * .66, 'Leaking vessels scar the center of sight.'] },
+  futures: { years: 5, variant: 'wet', w: ['Injections on schedule', y => .3 + y * .08, 'Treatment started early holds the line for many people.'], n: ['Injections missed', y => .3 + y * .66, 'Leaking vessels scar the center of sight.'], note: 'Shown here: wet macular degeneration.' },
   optT: 'What can be done', optScenes: ['face', 'book', 'family'], optNow: ['Late stage, no treatment', () => fx.amd(1, 'wet')],
   options: [
     { n: 'Injections, on schedule', g: 'For wet AMD. Quiets the leaking vessels.', up: 'Best chance to keep reading vision', dn: 'Regular visits, for the long run', p: () => fx.amd(.34, 'wet') },
-    { n: 'AREDS2 vitamins', g: 'For intermediate dry AMD.', up: 'About 25% lower risk of advanced AMD', dn: 'Does not help early AMD or restore sight', p: () => fx.amd(.42, 'dry') },
-    { n: 'Looking around the blur', g: 'Low-vision training: use the sight beside the gap.', up: 'Faces and print, found again', dn: 'Takes practice', p: () => fx.amd(.9, 'dry'), gaze: [.56, .62] } ]
+    { n: 'AREDS2 vitamins', g: 'For intermediate dry AMD.', up: 'About 25% lower risk of advanced AMD', dn: 'Does not help early AMD or restore sight', now: ['Late dry AMD', () => fx.amd(1, 'dry')], p: () => fx.amd(.42, 'dry') },
+    { n: 'Looking around the blur', g: 'Low-vision training: use the sight beside the gap.', up: 'Faces and print, found again', dn: 'Takes practice', now: ['Looking straight at it', () => fx.amd(.9, 'dry')], p: () => fx.amd(.9, 'dry'), gaze: [.56, .62] },
+    { n: 'Injections for late dry AMD', g: 'For geographic atrophy. Slow its spread a little.', up: 'Slow the growth of damaged areas', dn: 'Not shown to improve sight; can lead to wet AMD', now: ['Late dry AMD, no treatment', () => fx.amd(.95, 'dry')], p: () => fx.amd(.88, 'dry') } ]
 },
 dr: {
   futures: { years: 7, w: ['Found early, treated', y => .16 + y * .1, 'Sight can be protected when it is caught in time.'], n: ['Exams skipped', y => .16 + y * .84, 'New, fragile vessels grow. Then they bleed.'] },
@@ -32,11 +33,12 @@ presbyopia: {
   options: [
     { n: 'Progressive glasses', g: 'Far through the top, near through the bottom.', up: 'One pair for everything', dn: 'A week or two to get used to', p: () => ({ acc: 3 }) },
     { n: 'Reading glasses', g: 'Sharp up close. Look up and the distance blurs.', up: 'Simple and low cost', dn: 'On, off, on, off', p: () => ({ acc: .35, sph: -2.25 }) },
-    { n: 'Multifocal contacts', g: 'Near and far without frames.', up: 'Freedom from glasses', dn: 'Slightly softer, some glow at night', p: () => ({ acc: 2.4, rings: .35, fade: .14 }) } ]
+    { n: 'Multifocal contacts', g: 'Near and far without frames.', up: 'Freedom from glasses', dn: 'Slightly softer, some glow at night', p: () => ({ acc: 2.4, rings: .35, fade: .14 }) },
+    { n: 'Prescription drops', g: 'Make the pupil small, so near comes into focus.', up: 'Hours of help without glasses', dn: 'Dimmer at night. Needs a retina check first; tears are a rare risk', p: () => ({ acc: 2.2, fade: .1, night: .4 }) } ]
 },
 myopia: {
   futures: { years: 8, scene: 'school', w: ['With myopia control', y => ({ p: { sph: -(1 + y * 2), acc: 8 } }), 'Growth slows. A milder prescription for life.'], n: ['Glasses only', y => ({ p: { sph: -(1 + y * 4), acc: 8 } }), 'Glasses sharpen the board. They don’t slow the eye.'], note: 'Your child’s sight without glasses, from about −1.00. How much treatment slows growth varies, and long-term benefit is still being studied.' },
-  optT: 'Slowing it down', optScenes: ['school', 'street', 'night'], optNow: ['Age 16, glasses only: about −5.00', () => ({ sph: -5, acc: 8 })],
+  optT: 'Slowing it down', optScenes: ['school', 'street', 'night'], optNow: ['Age 16, glasses only: about −5.00', () => ({ sph: -5, acc: 8 })], optNote: 'Both sides show sight with the glasses off, at about age 16. A milder prescription is the goal.',
   options: [
     { n: 'Myopia-control glasses', g: 'Look ordinary. Special optics at the edge.', up: 'Easiest place to start', dn: 'Must be worn all day', p: () => ({ sph: -3, acc: 8 }) },
     { n: 'Daytime control contacts', g: 'Soft lenses, new pair every day.', up: 'Good for sport', dn: 'Small infection risk; careful hands', p: () => ({ sph: -3, acc: 8 }) },
@@ -71,7 +73,7 @@ keratoconus: {
   futures: { years: 5, w: ['Crosslinked early', y => .3 + y * .03, 'The cornea is stiffened to hold its shape.'], n: ['Left alone', y => .3 + y * .6, 'In young people it often keeps getting steeper.'] },
   optT: 'Hold it, then sharpen it', optScenes: ['night', 'phone', 'face'], optNow: ['Progressed, untreated', () => fx.keratoconus(.9)],
   options: [
-    { n: 'Crosslinking', g: 'Light and vitamin drops stiffen the cornea.', up: 'Stops or slows it for most', dn: 'Sore for days; protects more than it improves', p: () => fx.keratoconus(.3) },
+    { n: 'Crosslinking', g: 'Light and vitamin drops stiffen the cornea.', up: 'Stops or slows it for most', dn: 'Often sore for days; protects more than it improves', p: () => fx.keratoconus(.3) },
     { n: 'Scleral lenses', g: 'A smooth dome over the uneven surface.', up: 'Often the sharpest vision', dn: 'Takes learning and daily care', p: () => ({ acc: 8, ghost: .05, star: .08 }) },
     { n: 'Glasses only', g: 'Can’t follow an uneven surface.', up: 'Fine very early on', dn: 'Ghosts stay', p: () => ({ ...fx.keratoconus(.72), sph: 0, cyl: 0 }) } ]
 },
