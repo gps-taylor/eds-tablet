@@ -114,6 +114,17 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:38px;heigh
  .grid{grid-template-columns:1fr 1fr;gap:16px 12px}.pick{padding:18px 16px 40px;gap:16px}.find{width:100%}.bar{padding-left:16px;padding-right:12px;gap:2px}.bar .lbl{display:none}.bar .btn{padding:0 13px}
  #wipe .grip{width:54px;height:54px;margin:-27px}.tag{bottom:10px;font-size:.96rem;padding:8px 12px}.over .ic,.pill{min-height:46px;height:46px}.over .ic{width:46px}
 }
+/* phones: one page, one scroll. The picture stays pinned; the controls slide away and give the words the room. */
+@media (max-width:599px) and (orientation:portrait){
+ body{height:auto;min-height:100vh;min-height:100dvh;overflow:visible;--bar:calc(60px + env(safe-area-inset-top));--pic:36vh;--pic:36svh}
+ [data-view=welcome]{--bar:0px;--pic:43vh;--pic:43svh}[data-view=plan]{--pic:34vh;--pic:34svh}
+ #app{display:block;min-height:0}#eye{display:contents}#panel{overflow:visible;min-height:calc(100vh - var(--bar) - var(--pic));min-height:calc(100svh - var(--bar) - var(--pic))}
+ #top{position:sticky;top:0;z-index:7;height:var(--bar);background:#0e1820}#pic,[data-view=welcome] #pic,[data-view=plan] #pic{position:sticky;top:var(--bar);z-index:6;height:var(--pic);touch-action:pan-y;view-transition-name:eye}
+ #dock{background:#0e1820}.tabs{top:calc(var(--bar) + var(--pic));z-index:5}.sev .marks{margin-top:-8px}
+ [data-view=pick] #top,[data-view=pick] #pic,[data-view=pick] #dock,[data-view=practice] #top,[data-view=practice] #pic,[data-view=practice] #dock{display:none}.bar{position:sticky;top:0;z-index:7}
+ body:not(.full):is([data-tab=story],[data-tab=help],[data-tab=plan],[data-tab=study],[data-tab=lock]) #dock{display:none}
+ body.full{height:100vh;height:100dvh;overflow:hidden}body.full #app{display:flex;flex-direction:column}body.full #eye{display:flex;flex:1;min-height:0}body.full #pic{position:relative;top:0;flex:1;height:auto;touch-action:none}
+}
 @media (max-height:520px) and (orientation:landscape){
  #app{grid-template-columns:minmax(0,1fr) minmax(300px,38vw);grid-template-rows:1fr}#pic{flex:1;height:auto}#dock{padding-top:6px;padding-bottom:6px;gap:2px}.pad{padding:16px 20px;gap:14px}[data-view=pick] #app,[data-view=practice] #app,body.full #app{grid-template-columns:1fr}.sev .marks button{min-height:44px}.chip{min-height:44px}.door{min-height:54px}
 }
