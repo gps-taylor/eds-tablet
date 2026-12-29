@@ -10,11 +10,11 @@ Shows patients and families what an eye condition looks like from the inside, wh
 | `worker/index.js` | The server (Cloudflare Worker): who has paid, exam-room tablets, clinic settings, activity counts, billing webhooks. |
 | `worker/pro.txt` | Paid content: two futures and treatment comparisons. Sent only to subscribed practices. |
 | `public/demo.js` | Pretend accounts for the preview site. Never uploaded to the live service. |
-| `test/api.test.mjs` | 60 checks on the server. Run `npm test`. No real keys needed. |
+| `test/api.test.mjs` | 65 checks on the server. Run `npm test`. No real keys needed. |
 | `SETUP.md` | How to go live. |
 
 ## Free and paid
-Free for everyone, no account: all 15 conditions, stories, camera, any prescription, student material, and a take-home link or printed page for every condition. Cataract and glaucoma are fully open. The clinic plan ($29 a month or $290 a year per location) adds two futures and options for the rest, the practice's name on take-home plans, website widget and poster, exam-room tablets, the waiting-room loop and team access.
+Free for everyone, no account: all 15 conditions, stories, camera, any prescription, student material, and a take-home link or printed page for every condition. Cataract and glaucoma are fully open. The clinic plan ($29 a month or $290 a year per location) adds two futures and options for the rest, the practice's name on take-home plans, website widget and poster (topics and headlines live in `public/posters.js`), exam-room tablets, the waiting-room loop and team access.
 
 ## Public pages
 `npm run site` writes the condition pages, prescription, clinic, press and method pages, sitemap and robots file from `tools/content.mjs` and `public/data.js`. Run it after changing either. `node tools/render.cjs` redraws their pictures. `public/embed.html` is the widget for other websites, and the only page other sites may frame.

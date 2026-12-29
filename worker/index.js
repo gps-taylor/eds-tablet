@@ -23,6 +23,7 @@ const today = () => new Date().toISOString().slice(0, 10);
 let ready;
 const schema = db => ready || (ready = db.batch([
   `CREATE TABLE IF NOT EXISTS practice (org_id TEXT PRIMARY KEY, name TEXT NOT NULL DEFAULT '', phone TEXT NOT NULL DEFAULT '', url TEXT NOT NULL DEFAULT '', pro INTEGER NOT NULL DEFAULT 0, checked INTEGER NOT NULL DEFAULT 0, created INTEGER NOT NULL)`,
+  `CREATE TABLE IF NOT EXISTS poster (org_id TEXT PRIMARY KEY, focus TEXT NOT NULL, title TEXT NOT NULL, line TEXT NOT NULL)`,
   `CREATE TABLE IF NOT EXISTS room (id TEXT PRIMARY KEY, org_id TEXT NOT NULL, label TEXT NOT NULL, hash TEXT NOT NULL UNIQUE, created INTEGER NOT NULL, seen INTEGER NOT NULL)`,
   `CREATE INDEX IF NOT EXISTS room_org ON room (org_id)`,
   `CREATE TABLE IF NOT EXISTS pair (hash TEXT PRIMARY KEY, org_id TEXT NOT NULL, label TEXT NOT NULL, expires INTEGER NOT NULL)`,
@@ -58,12 +59,13 @@ const ROUTES = {
   'GET /api/config': async (q, env) => json({ pk: env.CLERK_PUBLISHABLE_KEY || '', support: env.SUPPORT_EMAIL || '', terms: env.TERMS_URL || '', privacy: env.PRIVACY_URL || '' }),
 
   'GET /api/me': async (q, env) => {
-    const m = await member(q, env); if (m) { if (!m.org) return json({ kind: 'member', pro: false, practice: null }); await schema(env.DB); const p = await env.DB.prepare('SELECT name, phone, url FROM practice WHERE org_id = ?').bind(m.org).first(); return json({ kind: 'member', pro: m.pro, admin: m.admin, practice: p || { name: '', phone: '', url: '' } }); }
+    const m = await member(q, env); if (m) { if (!m.org) return json({ kind: 'member', pro: false, practice: null }); await schema(env.DB); const p = await env.DB.prepare('SELECT name, phone, url FROM practice WHERE org_id = ?').bind(m.org).first(), w = await env.DB.prepare('SELECT focus AS f, title AS t, line AS s FROM poster WHERE org_id = ?').bind(m.org).first(); return json({ kind: 'member', pro: m.pro, admin: m.admin, practice: { ...(p || { name: '', phone: '', url: '' }), ...(w ? { poster: w } : {}) } }); }
     const r = await room(q, env); if (r) return json({ kind: 'room', pro: !!r.pro, label: r.label, practice: { name: r.name, phone: r.phone, url: r.url } }); return json({ kind: 'guest', pro: false });
   },
 
   'GET /api/pro': async (q, env) => { const m = await member(q, env), ok = m ? m.pro : !!((await room(q, env)) || {}).pro; if (!ok) throw new Stop(402, 'plan_needed'); return new Response(PRO, { headers: { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'private, no-store', 'x-content-type-options': 'nosniff', 'x-good-until': String(Date.now() + OFFLINE_GRACE) } }); },
 
+  'PUT /api/poster': async (q, env) => { const m = needAdmin(await member(q, env)), b = await body(q), f = /^[a-z]{1,12}$/.test(b.f) ? b.f : 'all', t = clean(b.t, 90), s = clean(b.s, 90); await schema(env.DB); await env.DB.prepare('INSERT INTO poster (org_id, focus, title, line) VALUES (?1, ?2, ?3, ?4) ON CONFLICT (org_id) DO UPDATE SET focus = ?2, title = ?3, line = ?4').bind(m.org, f, t, s).run(); return json({ f, t, s }); },
   'PUT /api/practice': async (q, env) => {
     const m = needAdmin(await member(q, env)), b = await body(q); const name = clean(b.name, 60), phone = clean(b.phone, 24).replace(/[^\d+() .x-]/g, ''); let url = clean(b.url, 200); if (url) { if (!/^[a-z]+:/i.test(url)) url = 'https://' + url; try { const u = new URL(url); if (u.protocol !== 'https:' || u.username || !u.hostname.includes('.')) throw 0; url = u.href; } catch (e) { throw new Stop(422, 'bad_url'); } }
     await schema(env.DB); await env.DB.prepare('INSERT INTO practice (org_id, name, phone, url, pro, checked, created) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?6) ON CONFLICT (org_id) DO UPDATE SET name = ?2, phone = ?3, url = ?4').bind(m.org, name, phone, url, m.pro ? 1 : 0, Date.now()).run(); return json({ name, phone, url });
@@ -91,7 +93,7 @@ const ROUTES = {
   /* Clerk tells us when a plan changes or a practice is deleted. Safe to receive twice, or out of order: we re-ask Clerk. */
   'POST /api/webhooks/clerk': async (q, env) => {
     let e; try { e = await verifyWebhook(q, { signingSecret: env.CLERK_WEBHOOK_SIGNING_SECRET }); } catch (x) { throw new Stop(400, 'bad_signature'); } await schema(env.DB); const d = e.data || {};
-    if (e.type === 'organization.deleted' && d.id) await env.DB.batch(['practice', 'room', 'pair', 'activity'].map(t => env.DB.prepare(`DELETE FROM ${t} WHERE org_id = ?`).bind(d.id)));
+    if (e.type === 'organization.deleted' && d.id) await env.DB.batch(['practice', 'poster', 'room', 'pair', 'activity'].map(t => env.DB.prepare(`DELETE FROM ${t} WHERE org_id = ?`).bind(d.id)));
     else if (/^subscription(Item)?\./.test(e.type)) { const org = (d.payer && d.payer.organization_id) || (/^org_/.test(d.payer_id || '') ? d.payer_id : null); if (org && (await subscribed(env, org)) == null) throw new Stop(503, 'try_again'); } return json({ ok: true });
   }
 };

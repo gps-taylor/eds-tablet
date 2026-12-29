@@ -48,7 +48,7 @@ Use **visionaid.ai** itself. The public pages, sitemap and share links are writt
 Create Clerk's production instance, connect the real Stripe account, recreate the plan and the `clinic` feature, replace the keys in Cloudflare, add the webhook again.
 
 ## Before charging anyone
-- [ ] Clinician and legal review of `public/data.js`, `worker/pro.txt` and `tools/content.mjs`
+- [ ] Clinician and legal review of `public/data.js`, `worker/pro.txt`, `public/posters.js` and `tools/content.mjs`
 - [ ] Terms, privacy policy, and a refund policy
 - [ ] Sales tax advice. Clerk Billing does not calculate or collect it
 - [ ] Make this repo private. The preview site stops working at that point, unless your GitHub plan covers private Pages
